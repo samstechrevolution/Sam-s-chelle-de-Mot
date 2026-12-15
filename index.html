@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sam’s Échelle de Mots</title>
+<style>
+:root{--bg1:#0e1430;--bg2:#1c2761;--ivory:#f7f1e3;--ink:#12142b;--amber:#ffb703;--green:#2ecc71;--red:#ff5a5f;--blue:#4cc9f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg1);color:var(--ivory);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{background:radial-gradient(circle at 50% -10%,var(--bg2),var(--bg1) 62%) fixed}
+.screen{position:fixed;inset:0;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow-y:auto}
+.hidden{display:none!important}
+h1{font:800 2rem/1.1 Georgia,serif;margin:10px 0 4px;text-align:center;color:var(--amber)}
+.s{margin:0 0 14px;opacity:.7;text-align:center;font-size:.9rem}
+.card{background:#ffffff12;border:1px solid #ffffff18;border-radius:16px;padding:14px;margin:8px 0}
+button{font:inherit;border:0;border-radius:14px;padding:14px;background:#ffffff1c;color:var(--ivory);width:100%;margin:4px 0;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.97)}button:disabled{opacity:.35}
+button.pri{background:var(--amber);color:var(--ink);font-weight:800}
+button.alt{background:transparent;border:1px solid #ffffff44}
+.row{display:flex;gap:8px}.back{width:auto;align-self:flex-start;padding:8px 14px;margin:0 0 6px}
+.gold{color:var(--amber);font-weight:700}
+input{font:inherit;width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff33;background:#0b1026;color:var(--ivory);margin:8px 0;-webkit-user-select:text;user-select:text}
+/* lancement */
+#splash{position:fixed;inset:0;z-index:100;background:#0b0b0b;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity .6s}
+#splash .b1,#splash .b2{position:absolute;width:170%;left:-35%;height:22%;transform:rotate(-16deg)}
+#splash .b1{top:12%;background:#ffd400}#splash .b2{bottom:10%;background:#e10600}
+.plate{position:relative;background:#0b0b0b;border:4px solid #ffd400;border-radius:22px;padding:26px 34px;text-align:center;box-shadow:10px 10px 0 #e10600;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+.plate svg{width:84px;display:block;margin:0 auto 10px}
+.plate .name{font:900 2rem/1.05 system-ui,sans-serif;color:#ffd400;letter-spacing:.04em}.plate b{color:#fff}
+.plate .tag{margin-top:10px;color:#e10600;font-weight:700;letter-spacing:.3em;font-size:.72rem}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#loading-status{position:relative;margin-top:22px;font-size:.9rem;color:var(--amber);font-weight:700;text-align:center;padding:0 20px}
+#btn-start{position:relative;width:80%;max-width:320px;margin-top:14px;display:none}
+/* menu et thèmes */
+.top{display:flex;justify-content:space-between;align-items:center}
+.badge{background:var(--amber);color:var(--ink);padding:6px 14px;border-radius:20px;font-weight:800;font-size:.9rem}
+.logo{display:flex;gap:6px;justify-content:center;margin:26px 0 6px}
+.logo i{width:34px;height:34px;border-radius:8px;background:var(--ivory);color:var(--ink);font:800 1.2rem/34px Georgia,serif;font-style:normal;text-align:center;box-shadow:0 3px 0 #0006}
+.logo i:nth-child(2){background:var(--amber)}.logo i:nth-child(3){background:var(--green)}.logo i:nth-child(4){background:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.domain-card{background:#ffffff14;border:1px solid #ffffff22;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer}
+.domain-card .ic{font-size:1.8rem}.domain-card b{display:block;margin:2px 0}.domain-card small{opacity:.7}
+.domain-card:active{background:var(--amber);color:var(--ink)}
+.cases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.case-box{background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:10px 0;text-align:center;font-weight:800;cursor:pointer;position:relative}
+.case-box small{display:block;font-weight:400;font-size:.62rem;opacity:.65}
+.case-box.locked{opacity:.3;cursor:not-allowed}.case-box.current{border-color:var(--amber);box-shadow:0 0 12px #ffb70388}
+.case-box.done{background:#2ecc7122;border-color:#2ecc7166}
+.pager{display:flex;align-items:center;gap:8px}.pager button{width:48px}.pager span{flex:1;text-align:center}
+/* jeu */
+.hud{display:flex;justify-content:space-between;background:#00000040;padding:8px 12px;border-radius:12px;font-weight:700;font-size:.9rem;margin:6px 0}
+.target{text-align:center;margin:4px 0}.target small{display:block;font-size:.7rem;opacity:.7;letter-spacing:.15em}
+.target b{font-size:1.9rem;color:var(--green);letter-spacing:.2em}
+#ladder{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;min-height:60px}
+.word-row{display:flex;gap:5px;--t:min(50px,calc((min(100vw,560px) - 48px)/var(--n) - 5px))}
+.tile{width:var(--t);height:var(--t);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--t)*.55);border-radius:9px;background:#ffffff1a;border:2px solid transparent;transition:.2s}
+.tile.done{opacity:.6}.tile.done.chg{opacity:1;background:#ffb70333;border-color:var(--amber);color:var(--amber)}
+.tile.edit{background:var(--ivory);color:var(--ink)}.tile.edit.act{border-color:var(--amber);box-shadow:0 0 0 3px #ffb70366}
+.tile.edit.chg{background:#ffe9a8}
+.tile.hint{background:var(--blue)!important;color:var(--ink);animation:pulse 1s infinite}
+.tile.error{background:var(--red)!important;color:#fff;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.powers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.pw{margin:0;padding:8px 2px;font-size:.66rem;display:flex;flex-direction:column;align-items:center;border-radius:12px}
+.pw span{font-size:1.15rem}.pw .c{color:var(--amber);font-weight:800}
+#keyboard{display:flex;flex-direction:column;gap:5px}
+.krow{display:flex;gap:4px;justify-content:center}
+.key{flex:1;max-width:42px;margin:0;padding:12px 0;font-weight:800;border-radius:8px;background:#ffffff26}
+.key.wide{max-width:64px;background:var(--red)}
+.key.ok{max-width:none;background:var(--amber);color:var(--ink);padding:13px 0;margin-top:2px}
+/* fenêtres */
+#end-modal{position:fixed;inset:0;background:#000c;display:flex;justify-content:center;align-items:center;z-index:200;padding:20px}
+.end{background:#161e4a;padding:24px;border-radius:20px;text-align:center;width:100%;max-width:340px;border:2px solid var(--amber)}
+.end-title{font-size:1.7rem;font-weight:800;color:var(--green);margin:0 0 8px}.end-title.lose{color:var(--red)}
+.end-stats{opacity:.9;margin-bottom:16px;line-height:1.5}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:#000d;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700;text-align:center;z-index:300;max-width:90%}
+.help p,.help li{font-size:.92rem;line-height:1.5}
+</style></head><body>
+
+<div id="splash"><div class="b1"></div><div class="b2"></div>
+ <div class="plate"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#ffd400" stroke="#e10600" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#0b0b0b"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg>
+ <div class="name">SAM’S<br><b>TECH HOUSE</b></div><div class="tag">PRÉSENTE</div></div>
+ <div id="loading-status">Chargement du dictionnaire…</div>
+ <button id="btn-start" class="pri" onclick="startApp()">▶ JOUER</button></div>
+
+<div id="namebox" class="screen hidden">
+ <div class="logo"><i>É</i><i>C</i><i>H</i><i>E</i></div><h1>Bienvenue</h1><p class="s">Comment t’appelles-tu ?</p>
+ <input id="nm" maxlength="20" placeholder="Ton prénom" autocomplete="off"><button class="pri" onclick="nameOk()">Continuer</button></div>
+
+<div id="menu-screen" class="screen hidden">
+ <div class="top"><b class="gold" id="hello"></b><div class="badge">🪙 <span id="menu-mawaba">0</span> Mawaba</div></div>
+ <div class="logo"><i>M</i><i>O</i><i>T</i><i>S</i></div><h1>Échelle de Mots</h1>
+ <p class="s">Change une lettre à la fois pour relier deux mots.</p>
+ <button class="pri" style="font-size:1.25rem;padding:20px" onclick="openDomains()">📚 Choisir un thème</button>
+ <div class="row"><button class="alt" onclick="openShop()">🛒 Boutique</button><button class="alt" onclick="show('help')">❓ Règles</button></div></div>
+
+<div id="domains-screen" class="screen hidden">
+ <button class="alt back" onclick="showMenu()">← Retour</button><h1>Thèmes</h1><p class="s">1000 niveaux par thème. Chaque victoire ouvre le suivant.</p>
+ <div class="grid2" id="domain-grid"></div></div>
+
+<div id="levels-screen" class="screen hidden">
+ <button class="alt back" onclick="openDomains()">← Thèmes</button><h1 id="levels-title"></h1>
+ <div class="pager"><button class="alt" onclick="openDomain(G.domain,PAGE-1)">◀</button><span id="page-label"></span><button class="alt" onclick="openDomain(G.domain,PAGE+1)">▶</button></div>
+ <button class="alt" onclick="openDomain(G.domain)">Aller à mon niveau</button>
+ <div class="cases" id="levels-container"></div></div>
+
+<div id="game-screen" class="screen hidden">
+ <div class="top"><button class="alt back" style="margin:0" onclick="quitGame()">←</button><b class="gold" id="game-title"></b><div class="badge">🪙 <span id="gm">0</span></div></div>
+ <div class="hud"><div>⏱️ <span id="timer"></span></div><div>🔄 <span id="turns"></span></div></div>
+ <div class="target"><small>MOT À ATTEINDRE</small><b id="target-word"></b></div>
+ <div id="ladder"></div>
+ <div class="powers">
+  <button class="pw" id="pw-indice" onclick="usePower('indice')"><span>💡</span>Indice<div class="c">10</div></button>
+  <button class="pw" id="pw-clear" onclick="usePower('clear')"><span>🧹</span>Effacer<div class="c">5</div></button>
+  <button class="pw" id="pw-turns" onclick="usePower('turns')"><span>➕</span>+10 tours<div class="c">15</div></button>
+  <button class="pw" id="pw-time" onclick="usePower('time')"><span>⏳</span>+15 s<div class="c">20</div></button></div>
+ <div id="keyboard"></div></div>
+
+<div id="shop" class="screen hidden">
+ <button class="alt back" onclick="showMenu()">← Retour</button><h1>Boutique</h1>
+ <div class="card" id="shopbal" style="text-align:center;font-size:1.2rem"></div>
+ <p class="s">Les Mawaba se gagnent en réussissant des niveaux et servent à acheter des pouvoirs.</p><div id="offers"></div></div>
+
+<div id="help" class="screen hidden help">
+ <button class="alt back" onclick="showMenu()">← Retour</button><h1>Règles</h1>
+ <div class="card"><p>Tu pars d’un mot et tu dois atteindre le mot d’arrivée.</p>
+ <ul><li>À chaque tour, tu changes <b>une seule lettre</b> : touche une case, puis tape la nouvelle lettre.</li>
+ <li>Le nouveau mot doit exister. Un mot invalide coûte quand même un tour.</li>
+ <li>Tu as un nombre de tours et un temps limités.</li>
+ <li>Réussir un niveau ouvre le suivant et rapporte 20 Mawaba (3 si tu le refais).</li>
+ <li>Les pouvoirs coûtent des Mawaba : indice (révèle une lettre), effacer, +10 tours, +15 secondes.</li></ul></div></div>
+
+<div id="end-modal" class="hidden"><div class="end"><h2 class="end-title" id="end-title"></h2><div class="end-stats" id="end-stats"></div><div id="end-buttons"></div></div></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DOMAINS=[['Classique','🔤'],['Sport','⚽'],['Musique','🎵'],['Cuisine','🍳'],['Animaux','🐾'],['Nature','🌿'],['Corps','🖐️'],['Maison','🏠'],['Mode','👗'],['École','🏫'],['Métiers','🛠️'],['Transport','🚆'],['Technologie','💻'],['Mer','🌊'],['Météo','⛅'],['Voyage','🧳']];
+const PW={indice:10,clear:5,turns:15,time:20};
+const ROWS=['AZERTYUIOP','QSDFGHJKLM','WXCVBN'];
+const FALLBACK='MER MIR MIL FIL SEL FER LIT AIR EAU CHAT CHAR CHER CHOC CHOU MAISON SAISON RAISON NOTE MOTE BOTE MOTS TOTE'.split(' ');
+let DICO=new Set(),LEVELS={},G={enCours:false},NAME='Joueur',PAGE=0,TT;
+
+/* sons */
+let AC=null;const AX=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
+function audio(){try{if(!AC&&AX)AC=new AX();if(AC&&AC.state=='suspended')AC.resume()}catch(e){}}
+function tone(f1,f2,d,type='sine',vol=.2,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const pop=()=>tone(300,120,.2,'triangle',.25);
+const cheer=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.35,'sine',.18,i*.13));
+if(document.addEventListener)document.addEventListener('pointerdown',audio);
+
+/* sauvegarde */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const getMawaba=()=>+LS.get('mot_mawaba',0)||0,setMawaba=v=>LS.set('mot_mawaba',v);
+const unlocked=d=>LS.get('mot_progress',{})[d]||1;
+function unlock(d,id){const p=LS.get('mot_progress',{});if(!p[d]||p[d]<id){p[d]=id;LS.set('mot_progress',p)}}
+
+/* chemin le plus court (pour les indices) */
+function findPath(a,b,cap=60000){
+ if(a===b)return[a];
+ const par={[a]:null},q=[a],AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let h=0;
+ while(h<q.length&&h<cap){
+  const u=q[h++];
+  for(let i=0;i<u.length;i++)for(let j=0;j<26;j++){
+   const c=AL[j];if(c===u[i])continue;
+   const w=u.slice(0,i)+c+u.slice(i+1);
+   if(DICO.has(w)&&!(w in par)){par[w]=u;if(w===b){const p=[b];let x=b;while(par[x]!==null){x=par[x];p.unshift(x)}return p}q.push(w)}
+  }
+ }
+ return null;
+}
+
+/* chargement : mots.txt et niveaux.json sont fabriqués par generer.py */
+async function init(){
+ try{const r=await fetch('mots.txt');if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
+ const secours=DICO.size<1000;
+ if(secours)FALLBACK.forEach(w=>DICO.add(w));
+ try{if(secours)throw 0;const r=await fetch('niveaux.json');if(!r.ok)throw 0;LEVELS=await r.json()}
+ catch(e){LEVELS={Classique:[['MER','FIL'],['CHAT','CHER'],['MAISON','SAISON'],['NOTE','MOTE']].map(([a,b])=>{const p=findPath(a,b);return p?[a,b,p.length-1]:null}).filter(Boolean)}}
+ $('loading-status').textContent=secours?'Mode de secours : mots.txt et niveaux.json manquent':'Prêt !';
+ $('btn-start').style.display='block';
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden')}
+function startApp(){
+ audio();$('splash').style.opacity=0;
+ setTimeout(()=>{$('splash').style.display='none';let v='';try{v=localStorage.getItem('mot_name')||''}catch(e){}if(v){NAME=v;showMenu()}else show('namebox')},650);
+}
+function nameOk(v){
+ v=((v===undefined?$('nm').value:v)||'').trim().slice(0,20)||'Joueur';
+ NAME=v;try{localStorage.setItem('mot_name',v)}catch(e){}showMenu();
+}
+function showMenu(){clearInterval(G.tid);G.enCours=false;$('menu-mawaba').textContent=getMawaba();$('hello').textContent='Salut '+NAME;show('menu-screen')}
+
+/* thèmes et niveaux */
+function openDomains(){
+ const g=$('domain-grid');g.innerHTML='';
+ DOMAINS.forEach(([n,ic])=>{
+  const t=(LEVELS[n]||[]).length,u=unlocked(n),c=document.createElement('div');c.className='domain-card';
+  c.innerHTML=`<div class="ic">${ic}</div><b>${n}</b><small>${t?(u>t?'Terminé ✓':`Niveau ${u}/${t}`):'Bientôt'}</small>`;
+  c.onclick=()=>openDomain(n);g.appendChild(c);
+ });
+ show('domains-screen');
+}
+function openDomain(n,p){
+ G.domain=n;
+ const L=LEVELS[n]||[],u=unlocked(n),per=50,pages=Math.max(1,Math.ceil(L.length/per));
+ PAGE=p===undefined?Math.floor((Math.min(u,Math.max(L.length,1))-1)/per):Math.max(0,Math.min(pages-1,p));
+ $('levels-title').textContent=n;$('page-label').textContent=`Page ${PAGE+1}/${pages}`;
+ const c=$('levels-container');c.innerHTML='';
+ if(!L.length)c.innerHTML='<p class="s" style="grid-column:1/-1">Aucun niveau pour ce thème.</p>';
+ L.slice(PAGE*per,PAGE*per+per).forEach((lv,i)=>{
+  const id=PAGE*per+i+1,b=document.createElement('div');
+  b.className='case-box'+(id>u?' locked':'')+(id===u?' current':'')+(id<u?' done':'');
+  b.innerHTML=`${id}<small>${lv[0].length} lettres</small>`;
+  b.onclick=id>u?()=>toast('Termine le niveau précédent !'):()=>startGame(n,id);
+  c.appendChild(b);
+ });
+ show('levels-screen');
+}
+
+/* partie */
+function startGame(n,id){
+ const lv=(LEVELS[n]||[])[id-1];if(!lv)return;
+ Object.assign(G,{domain:n,id,depart:lv[0],cible:lv[1],min:lv[2],found:[lv[0]],cur:lv[0].split(''),idx:0,mod:-1,tour:1,enCours:true,lock:false,mawaba:getMawaba()});
+ G.maxTours=lv[2]+[5,4,3,2][Math.min(3,Math.floor((id-1)/250))];
+ G.temps=45+25*lv[2];
+ $('game-title').textContent=`${n} · Niveau ${id}`;$('target-word').textContent=G.cible;
+ renderLadder();renderKeyboard();updateHUD();show('game-screen');startTimer();
+}
+function startTimer(){clearInterval(G.tid);G.tid=setInterval(()=>{if(!G.enCours)return;G.temps--;updateHUD();if(G.temps<=0)endGame(false,'Temps écoulé !')},1000)}
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function updateHUD(){
+ $('timer').textContent=fmt(Math.max(0,G.temps));$('turns').textContent=`Tour ${Math.min(G.tour,G.maxTours)}/${G.maxTours}`;$('gm').textContent=G.mawaba;
+ for(const k in PW)$('pw-'+k).disabled=!G.enCours||G.mawaba<PW[k];
+}
+function mkRow(word,prev,cls){
+ const r=document.createElement('div');r.className='word-row';r.style.setProperty('--n',word.length);
+ for(let i=0;i<word.length;i++){const b=document.createElement('div');b.className='tile '+cls+(prev&&prev[i]!==word[i]?' chg':'');b.textContent=word[i];r.appendChild(b)}
+ return r;
+}
+function renderLadder(){
+ const c=$('ladder');c.innerHTML='';
+ G.found.forEach((w,i)=>c.appendChild(mkRow(w,G.found[i-1],'done')));
+ if(G.enCours){
+  const r=document.createElement('div');r.className='word-row';r.style.setProperty('--n',G.cur.length);
+  G.cur.forEach((l,i)=>{const b=document.createElement('div');b.className='tile edit'+(i===G.idx?' act':'')+(i===G.mod?' chg':'');b.textContent=l||'_';b.onclick=()=>{G.idx=i;renderLadder()};r.appendChild(b)});
+  c.appendChild(r);
+ }
+ c.scrollTop=c.scrollHeight;
+}
+function renderKeyboard(){
+ const kb=$('keyboard');kb.innerHTML='';
+ ROWS.forEach((r,ri)=>{
+  const d=document.createElement('div');d.className='krow';
+  for(const l of r){const b=document.createElement('button');b.className='key';b.textContent=l;b.onclick=()=>typeLetter(l);d.appendChild(b)}
+  if(ri===2){const b=document.createElement('button');b.className='key wide';b.textContent='⌫';b.onclick=delLetter;d.appendChild(b)}
+  kb.appendChild(d);
+ });
+ const v=document.createElement('button');v.className='key ok';v.textContent='Valider';v.onclick=valider;kb.appendChild(v);
+}
+function typeLetter(l){
+ if(!G.enCours||G.lock)return;
+ const prev=G.found[G.found.length-1],n=prev.length;
+ if(l===prev[G.idx]){G.cur[G.idx]=l;if(G.mod===G.idx)G.mod=-1}
+ else{
+  if(G.mod!==-1&&G.mod!==G.idx){toast('Une seule lettre à la fois !');flash(G.idx);flash(G.mod);return}
+  G.mod=G.idx;G.cur[G.idx]=l;
+ }
+ if(G.idx<n-1)G.idx++;
+ renderLadder();
+}
+function delLetter(){
+ if(!G.enCours||G.lock)return;
+ const prev=G.found[G.found.length-1];
+ G.cur[G.idx]=prev[G.idx];if(G.mod===G.idx)G.mod=-1;renderLadder();
+}
+function flash(i){
+ const b=document.querySelectorAll('#ladder .word-row:last-child .tile')[i];
+ if(b){b.classList.add('error');setTimeout(()=>b.classList.remove('error'),600)}
+}
+function valider(){
+ if(!G.enCours||G.lock)return;
+ const nw=G.cur.join(''),prev=G.found[G.found.length-1];
+ let d=0;for(let i=0;i<prev.length;i++)if(prev[i]!==nw[i])d++;
+ if(d===0)return toast('Change une lettre !');
+ if(d>1)return toast('Une seule lettre à la fois !');
+ G.tour++;
+ if(DICO.has(nw)){
+  tone(600,800,.1,'sine',.15);G.found.push(nw);G.mod=-1;G.idx=0;
+  if(nw===G.cible)return endGame(true);
+  if(G.tour>G.maxTours)return endGame(false,'Plus de tours !');
+  G.cur=nw.split('');renderLadder();updateHUD();
+ }else{
+  pop();toast('Ce mot n’existe pas !');flash(G.mod);
+  if(G.tour>G.maxTours)return endGame(false,'Plus de tours !');
+  G.lock=true;updateHUD();
+  setTimeout(()=>{if(!G.enCours)return;G.cur=prev.split('');G.mod=-1;G.idx=0;G.lock=false;renderLadder()},900);
+ }
+}
+const spend=c=>{G.mawaba-=c;setMawaba(G.mawaba)};
+function usePower(t){
+ if(!G.enCours||G.lock||G.mawaba<PW[t])return;
+ if(t==='indice'){
+  const w=G.found[G.found.length-1],p=findPath(w,G.cible);
+  if(!p||p.length<2)return toast('Aucun indice disponible');
+  const nx=p[1];let i=0;while(w[i]===nx[i])i++;
+  G.cur=w.split('');G.cur[i]=nx[i];G.mod=i;G.idx=(i+1)%w.length;spend(PW[t]);renderLadder();
+  toast('💡 Une lettre révélée');tone(880,1200,.2,'sine',.15);
+  setTimeout(()=>{const b=document.querySelectorAll('#ladder .word-row:last-child .tile')[i];if(b){b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2000)}},50);
+ }else if(t==='clear'){spend(PW[t]);G.cur=G.found[G.found.length-1].split('');G.mod=-1;G.idx=0;renderLadder()}
+ else if(t==='turns'){spend(PW[t]);G.maxTours+=10;toast('+10 tours')}
+ else if(t==='time'){spend(PW[t]);G.temps+=15;toast('+15 secondes')}
+ updateHUD();
+}
+function endGame(win,msg){
+ G.enCours=false;clearInterval(G.tid);
+ const hasNext=G.id<(LEVELS[G.domain]||[]).length;
+ if(win){
+  cheer();
+  const first=G.id>=unlocked(G.domain),gain=first?20:3;
+  setMawaba(getMawaba()+gain);unlock(G.domain,G.id+1);
+  $('end-title').textContent='🏆 Victoire !';$('end-title').className='end-title';
+  $('end-stats').innerHTML=`<b>${G.cible}</b> trouvé en ${G.tour-1} tours<br><span class="gold">+${gain} Mawaba</span>`+(first?'':'<br><small>Niveau déjà réussi</small>');
+  $('end-buttons').innerHTML=(hasNext?'<button class="pri" onclick="nextLevel()">Niveau suivant ▶</button>':'')+'<button class="alt" onclick="openDomain(G.domain)">Niveaux</button><button class="alt" onclick="showMenu()">Menu</button>';
+ }else{
+  tone(392,349,.4,'triangle',.22);setTimeout(()=>tone(262,262,.8,'triangle',.22),450);
+  $('end-title').textContent='💀 Perdu';$('end-title').className='end-title lose';
+  const p=findPath(G.depart,G.cible);
+  $('end-stats').innerHTML=`${msg}<br>Le mot était <b>${G.cible}</b>.`+(p?`<br><small>Chemin : ${p.join(' → ')}</small>`:'');
+  $('end-buttons').innerHTML='<button class="pri" onclick="startGame(G.domain,G.id)">Réessayer</button><button class="alt" onclick="openDomain(G.domain)">Niveaux</button>';
+ }
+ $('end-modal').classList.remove('hidden');
+}
+function nextLevel(){startGame(G.domain,G.id+1)}
+function quitGame(){if(confirm('Abandonner la partie ?')){G.enCours=false;clearInterval(G.tid);openDomain(G.domain)}}
+function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>{t.style.opacity=0},2000)}
+
+/* boutique (les achats seront branchés dans l'application Android) */
+const OFFERS=[{id:'m200',t:'Poignée de Mawaba',m:200,p:'1,99 €'},{id:'m500',t:'Bourse de Mawaba',m:500,p:'4,99 €'},{id:'m1000',t:'Coffre de Mawaba',m:1000,p:'9,99 €'}];
+function openShop(){
+ $('shopbal').innerHTML=`Ton solde : <b>${getMawaba()} Mawaba</b>`;
+ $('offers').innerHTML=OFFERS.map(o=>`<div class="card" style="text-align:center"><h3>${o.t}</h3><p>${o.m} Mawaba</p><button class="pri" onclick="toast('Les achats seront disponibles dans l’application Android.')">${o.p} · Acheter</button></div>`).join('');
+ show('shop');
+}
+init();
+</script></body></html>
