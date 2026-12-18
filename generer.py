@@ -70,7 +70,17 @@ for w in sorted(WORDS):
     if courant(w) and sum(1 for _ in voisins(w)) >= 1:
         COURANTS[len(w)].append(w)
 
-POIDS = {2: .12, 3: .18, 4: .18, 5: .16, 6: .13, 7: .10, 8: .07, 9: .06}
+# ---------------------------------------------------------------------------
+# COURBE DE DIFFICULTÉ
+# On choisit des paires de mots plutôt difficiles (peu de niveaux faciles), puis on les range
+# par difficulté croissante, PAR BLOCS DE 10 NIVEAUX : le bloc 1 est le plus facile, le bloc 100
+# le plus dur, et le dernier niveau de chaque bloc (10, 20, 30...) est le plus dur de son bloc.
+# Difficulté d'une paire = nombre d'étapes + un petit bonus pour les mots longs.
+# ---------------------------------------------------------------------------
+BLOC = 10
+POIDS = {2: .02, 3: .04, 4: .07, 5: .10, 6: .14, 7: .17, 8: .20, 9: .26}   # part des niveaux par nombre d'étapes
+def score(c): return c[2] + .55 * (len(c[0]) - 3)
+
 LV, STAT = {}, []
 for theme, txt in THEMES.items():
     if os.environ.get('TEST_SEEDS'):   # essai avec une autre langue : mots de départ pris au hasard
@@ -93,21 +103,33 @@ for theme, txt in THEMES.items():
     allc.sort(key=lambda c: c[3])                    # d'abord les paires entièrement dans le thème
     par = defaultdict(list)
     for c in allc: par[min(c[2], 9)].append(c)
-    choisis = []
-    longs = [c for c in allc if len(c[0]) >= 7][:int(NIV * .12)]
-    choisis += longs; vus = {id(c) for c in longs}
-    for d, p in POIDS.items():
-        k = int(NIV * p)
-        choisis += [c for c in par.get(d, []) if id(c) not in vus][:k]
-    vus = {id(c) for c in choisis}
-    for c in allc:                                     # complète jusqu'au total voulu
+    choisis, vus = [], set()
+    for d in sorted(POIDS, reverse=True):            # on commence par les plus durs : leur stock est le plus rare
+        k = int(NIV * POIDS[d])
+        for c in par.get(d, []):
+            if k <= 0: break
+            if id(c) not in vus: choisis.append(c); vus.add(id(c)); k -= 1
+    for c in sorted(allc, key=score, reverse=True):  # si il en manque, on complète avec les plus durs restants
         if len(choisis) >= NIV: break
         if id(c) not in vus: choisis.append(c); vus.add(id(c))
-    choisis = choisis[:NIV]
-    choisis.sort(key=lambda c: c[2] + .55 * (len(c[0]) - 3) + random.random() * .8)
+    choisis = sorted(choisis, key=score)[:NIV]
+    # un peu de mélange à l'intérieur de chaque bloc, le plus dur du bloc en dernier
+    rang = []
+    for i in range(0, len(choisis), BLOC):
+        bloc = choisis[i:i + BLOC]
+        dur = bloc[-1]; reste = bloc[:-1]; random.shuffle(reste)
+        rang += reste + [dur]
+    choisis = rang
     LV[theme] = [[c[0], c[1], c[2]] for c in choisis]
     nl = sum(1 for c in choisis if len(c[0]) >= 7)
     STAT.append((theme, len(seeds), len(txt.split()), len(choisis), nl, max([c[2] for c in choisis] or [0])))
 json.dump(LV, open('niveaux.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('\nthème | mots trouvés/prévus | niveaux | longs (7+ lettres) | étapes max')
 for t, a, b, n, nl, mx in STAT: print(f'{t:12s} {a:3d}/{b:<3d} {n:5d} {nl:5d} {mx:3d}')
+
+# Aperçu de la courbe (premier thème) : niveau -> étapes / longueur
+first = next(iter(LV))
+print('\nCourbe de difficulté du thème', first, '(niveau : étapes, lettres)')
+for n in (1, 10, 20, 40, 60, 100, 200, 300, 500, 750, 1000):
+    if n <= len(LV[first]):
+        a, b, d = LV[first][n - 1]; print(f'  niveau {n:4d} : {d} étapes, {len(a)} lettres ({a} -> {b})')

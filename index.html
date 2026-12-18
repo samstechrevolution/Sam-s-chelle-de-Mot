@@ -204,10 +204,10 @@ function findPath(a,b,cap=60000){
 async function init(){
  for(const k in PW){$('c-'+k).textContent=PW[k];$('h-'+k).textContent=PW[k]}
  buildStair($('stair'),'ÉCHELLE');
- try{const r=await fetch('mots.txt');if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
+ try{const r=await fetch('mots.txt',{cache:'no-cache'});if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
  const secours=DICO.size<1000;
  if(secours)FALLBACK.forEach(w=>DICO.add(w));
- try{if(secours)throw 0;const r=await fetch('niveaux.json');if(!r.ok)throw 0;LEVELS=await r.json()}
+ try{if(secours)throw 0;const r=await fetch('niveaux.json',{cache:'no-cache'});if(!r.ok)throw 0;LEVELS=await r.json()}
  catch(e){LEVELS={Classique:[['MER','FIL'],['CHAT','CHER'],['MAISON','SAISON'],['NOTE','MOTE']].map(([a,b])=>{const p=findPath(a,b);return p?[a,b,p.length-1]:null}).filter(Boolean)}}
  $('loading-status').textContent=secours?'Mode de secours : mots.txt et niveaux.json manquent':'Prêt !';
  $('btn-start').style.display='block';
@@ -254,9 +254,10 @@ function openDomain(n,p){
 function startGame(n,id){
  const lv=(LEVELS[n]||[])[id-1];if(!lv)return;
  Object.assign(G,{domain:n,id,depart:lv[0],cible:lv[1],min:lv[2],found:[lv[0]],cur:lv[0].split(''),idx:0,mod:-1,tour:1,enCours:true,lock:false,paused:false,mawaba:getMawaba()});
- G.maxTours=lv[2]+[5,4,3,2][Math.min(3,Math.floor((id-1)/250))];
- G.temps=45+25*lv[2];
- $('game-title').textContent=`${n} · Niveau ${id}`;$('target-word').textContent=G.cible;
+ const bloc=Math.floor((id-1)/10);                       // un cran de plus tous les 10 niveaux
+ G.maxTours=lv[2]+Math.max(2,5-Math.floor(bloc/5));       // marge de tours : 5, puis 4 (niv. 51), 3 (niv. 101), 2 (niv. 151+)
+ G.temps=Math.round((40+22*lv[2])*Math.max(.5,1-.015*bloc)); // temps : -1,5 % tous les 10 niveaux, jusqu'à -50 %
+ $('game-title').textContent=`${n} · Niveau ${id}`+(id%10===0?' 🔥':'');$('target-word').textContent=G.cible;
  renderLadder();renderKeyboard();updateHUD();show('game-screen');startTimer();
 }
 function startTimer(){clearInterval(G.tid);G.tid=setInterval(()=>{if(!G.enCours||G.paused)return;G.temps--;updateHUD();if(G.temps<=0)endGame(false,'Temps écoulé !')},1000)}
