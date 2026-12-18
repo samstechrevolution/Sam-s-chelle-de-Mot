@@ -75,6 +75,7 @@ textarea{text-align:left;border-style:solid}
 .end-title{font-size:1.7rem;font-weight:800;color:var(--mint);margin:0 0 8px}.end-title.lose{color:var(--coral)}
 .end-stats{opacity:.9;margin-bottom:16px;line-height:1.5}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:#000d;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700;text-align:center;z-index:300;max-width:90%}
+.sig{text-align:center;font-weight:800;letter-spacing:.04em;color:var(--chalk);margin:10px 0 4px;font-size:.9rem}
 details{background:#ffffff10;border:1px solid #ffffff1c;border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:800;cursor:pointer}
 details ul,details p{font-size:.9rem;line-height:1.5}
 </style></head><body>
@@ -96,7 +97,10 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <div class="stair" id="stair"></div><div class="sub">de mots</div>
  <p class="s">Relie deux mots en changeant une lettre à la fois.</p>
  <button class="pri big" onclick="openDomains()">Grimper ▲<small>16 thèmes · 1000 niveaux chacun</small></button>
- <div class="row"><button onclick="openShop()">🛒 Boutique</button><button onclick="show('help')">❓ Aide et règles</button></div></div>
+ <div class="row"><button onclick="openShop()">🛒 Boutique</button><button onclick="show('help')">❓ Aide et règles</button></div>
+ <div class="row"><button class="alt" id="b-music" onclick="toggleMusic()"></button><button class="alt" id="b-sfx" onclick="toggleSfx()"></button></div>
+ <p class="s" style="margin-top:auto;padding-top:18px;font-size:.78rem"><a href="conditions.html" style="color:#f6c945">Conditions d’utilisation</a> · <a href="confidentialite.html" style="color:#f6c945">Confidentialité</a></p>
+ <p class="sig">by Sam's_Tech_House🔥</p></div>
 
 <div id="domains-screen" class="screen hidden">
  <button class="alt back" onclick="showMenu()">← Retour</button><h1>Thèmes</h1><p class="s">1000 niveaux par thème. Chaque victoire ouvre le suivant.</p>
@@ -131,14 +135,15 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <li>Tu pars d’un mot et tu dois atteindre le mot d’arrivée.</li>
  <li>À chaque tour, tu changes <b>une seule lettre</b> : touche une case, puis tape la nouvelle lettre, puis Valider.</li>
  <li>Le nouveau mot doit exister. Un mot invalide coûte quand même un tour.</li>
- <li>Tu as un nombre de tours et un temps limités. Plus on avance, moins la marge est grande.</li>
+ <li>Tu as un nombre de tours et un temps limités. Plus on avance, plus les mots sont longs, plus le chemin est long et moins la marge est grande.</li>
  <li>Réussir un niveau ouvre le suivant. Chaque thème compte 1000 niveaux.</li></ul></details>
  <details><summary>Les pouvoirs</summary><ul>
  <li>Indice (<span id="h-indice"></span> Mawaba) : révèle une lettre du bon chemin.</li>
  <li>Effacer (<span id="h-clear"></span>) : remet le mot en cours à zéro.</li>
  <li>+10 tours (<span id="h-turns"></span>) et +15 secondes (<span id="h-time"></span>).</li></ul></details>
  <details><summary>Les Mawaba</summary><ul>
- <li>Les Mawaba sont la monnaie du jeu : 20 pour un niveau réussi la première fois, 3 si tu le refais.</li>
+ <li>Les Mawaba sont la monnaie du jeu : 20 pour un niveau réussi la première fois, 3 si tu le refais. Les niveaux 🔥 (10, 20, 30…) rapportent le double.</li>
+ <li>Étoiles : ★★★ si tu trouves le chemin le plus court, ★★ avec 1 ou 2 tours de plus, ★ sinon. Chaque étoile gagnée en plus rapporte 5 Mawaba.</li>
  <li>Elles n’ont aucune valeur réelle.</li></ul></details>
  <details><summary>Code de sauvegarde</summary><p>Crée un code pour retrouver ta progression et tes Mawaba sur un autre téléphone ou après une réinstallation.</p>
  <textarea id="bk" rows="4" placeholder="Ton code apparaît ici, ou colle-en un pour restaurer"></textarea>
@@ -156,7 +161,8 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <li>Si de la publicité ou des achats sont proposés, les services concernés (par exemple Google AdMob et Google Play) peuvent traiter des données comme l’identifiant publicitaire de ton appareil, selon leurs propres politiques.</li>
  <li>Pour tout effacer, supprime les données de l’application ou du navigateur.</li>
  <li><a href="confidentialite.html" style="color:#f6c945">Politique de confidentialité complète</a></li></ul></details>
- <p class="s" style="margin-top:16px">Sam’s Tech House</p></div>
+ <p class="s" style="margin-top:12px"><a href="conditions.html" style="color:#f6c945">Conditions d’utilisation complètes</a> · <a href="confidentialite.html" style="color:#f6c945">Confidentialité</a></p>
+ <p class="sig">by Sam's_Tech_House🔥</p></div>
 
 <div id="end-modal" class="hidden"><div class="end"><h2 class="end-title" id="end-title"></h2><div class="end-stats" id="end-stats"></div><div id="end-buttons"></div></div></div>
 <div id="ask-modal" class="hidden"><div class="end"><h2 class="end-title" style="color:#f6c945">Abandonner ?</h2><div class="end-stats">Tu perdras la progression de cette partie.</div><button class="pri" onclick="closeAsk()">Continuer à jouer</button><button class="alt" onclick="reallyQuit()">Abandonner</button></div></div>
@@ -171,17 +177,54 @@ const ROWS=['AZERTYUIOP','QSDFGHJKLM','WXCVBN'];
 const FALLBACK='MER MIR MIL FIL SEL FER LIT AIR EAU CHAT CHAR CHER CHOC CHOU MAISON SAISON RAISON NOTE MOTE BOTE MOTS TOTE'.split(' ');
 let DICO=new Set(),LEVELS={},G={enCours:false},NAME='Joueur',PAGE=0,TT;
 
-/* sons */
-let AC=null;const AX=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
-function audio(){try{if(!AC&&AX)AC=new AX();if(AC&&AC.state=='suspended')AC.resume()}catch(e){}}
-function tone(f1,f2,d,type='sine',vol=.2,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+/* sons : tout est fabriqué par le navigateur (aucun fichier, aucun droit d'auteur) */
+let AC=null,MG=null,mTimer=null,mNext=0,mStep=0,MUSIC=true,SFX=true;const AX=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
+const VOL=.13;
+function audio(){try{if(!AC&&AX){AC=new AX();MG=AC.createGain();MG.gain.value=MUSIC?VOL:0;MG.connect(AC.destination)}if(AC&&AC.state=='suspended')AC.resume()}catch(e){}}
+function tone(f1,f2,d,type='sine',vol=.2,at=0){if(!AC||!SFX)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const nf=m=>440*Math.pow(2,(m-69)/12);
+function note(m,t,d,type,vol,dest){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=nf(m);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||MG||AC.destination);o.start(t);o.stop(t+d+.05)}
 const pop=()=>tone(300,120,.2,'triangle',.25);
-const cheer=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.35,'sine',.18,i*.13));
-if(document.addEventListener)document.addEventListener('pointerdown',audio);
+const click=()=>tone(520,420,.04,'square',.04);
+/* musique : boucle de 8 mesures (Do - La mineur - Fa - Sol, deux fois), 108 battements par minute */
+const CH=[[48,52,55],[45,48,52],[41,45,48],[43,47,50]];
+const LEAD=[76,0,79,0,81,79,76,0, 72,0,76,0,79,0,76,0, 74,0,76,79,81,0,79,76, 74,0,0,72,74,0,0,0,
+            79,0,81,0,84,81,79,0, 76,0,79,0,76,0,72,0, 74,76,79,0,76,74,72,0, 74,0,76,0,74,0,72,0];
+function musicTick(){
+ if(!AC||!MUSIC)return;const E=60/108/2;
+ while(mNext<AC.currentTime+.4){
+  const s=mStep%64,k=s&7,ch=CH[(s>>3)%4];
+  if(k===0||k===4)note(ch[0]-12,mNext,E*3.5,'triangle',.5);
+  if(k%2===1)note(ch[(k>>1)%3]+12,mNext,E*1.6,'sine',.16);
+  if(LEAD[s])note(LEAD[s],mNext,E*1.8,'triangle',.3);
+  mNext+=E;mStep++;
+ }
+}
+function startMusic(){if(!AC||!MUSIC||mTimer)return;mNext=AC.currentTime+.1;mTimer=setInterval(musicTick,100)}
+function stopMusic(){clearInterval(mTimer);mTimer=null}
+function duck(ms){if(!AC||!MG||!MUSIC)return;MG.gain.setTargetAtTime(.03,AC.currentTime,.05);setTimeout(()=>{if(MG&&MUSIC)MG.gain.setTargetAtTime(VOL,AC.currentTime,.3)},ms)}
+/* bruitages de fin de partie */
+function cheer(){
+ if(!SFX||!AC)return;duck(3200);const t=AC.currentTime+.05;
+ [72,76,79,84].forEach((m,i)=>note(m,t+i*.12,.35,'triangle',.28,AC.destination));
+ [72,76,79,84].forEach(m=>note(m,t+.6,1.3,'triangle',.18,AC.destination));
+ [91,96,100,103,108].forEach((m,i)=>note(m,t+.8+i*.09,.5,'sine',.1,AC.destination));
+}
+function lose(){
+ if(!SFX||!AC)return;duck(3200);
+ tone(nf(67),nf(66),.3,'triangle',.25,0);tone(nf(66),nf(65),.3,'triangle',.25,.35);
+ tone(nf(65),nf(64),.3,'triangle',.25,.7);tone(nf(64),nf(57),1.2,'triangle',.28,1.05);
+}
+if(document.addEventListener){document.addEventListener('pointerdown',audio);
+ document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()}catch(e){}})}
+function refreshSound(){$('b-music').textContent=MUSIC?'🎵 Musique : oui':'🔇 Musique : non';$('b-sfx').textContent=SFX?'🔊 Sons : oui':'🔈 Sons : non'}
+function toggleMusic(){audio();MUSIC=!MUSIC;LS.set('mot_music',MUSIC);if(MG)MG.gain.value=MUSIC?VOL:0;MUSIC?startMusic():stopMusic();refreshSound()}
+function toggleSfx(){audio();SFX=!SFX;LS.set('mot_sfx',SFX);refreshSound();click()}
 
 /* sauvegarde */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const getMawaba=()=>+LS.get('mot_mawaba',0)||0,setMawaba=v=>LS.set('mot_mawaba',v);
+const getStars=()=>LS.get('mot_stars',{});
 const unlocked=d=>LS.get('mot_progress',{})[d]||1;
 function unlock(d,id){const p=LS.get('mot_progress',{});if(!p[d]||p[d]<id){p[d]=id;LS.set('mot_progress',p)}}
 
@@ -202,6 +245,7 @@ function findPath(a,b,cap=60000){
 
 /* chargement : mots.txt et niveaux.json sont fabriqués par generer.py */
 async function init(){
+ MUSIC=LS.get('mot_music',true);SFX=LS.get('mot_sfx',true);refreshSound();
  for(const k in PW){$('c-'+k).textContent=PW[k];$('h-'+k).textContent=PW[k]}
  buildStair($('stair'),'ÉCHELLE');
  try{const r=await fetch('mots.txt',{cache:'no-cache'});if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
@@ -214,7 +258,7 @@ async function init(){
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden');$('ask-modal').classList.add('hidden')}
 function startApp(){
- audio();$('splash').style.opacity=0;
+ audio();startMusic();$('splash').style.opacity=0;
  setTimeout(()=>{$('splash').style.display='none';let v='';try{v=localStorage.getItem('mot_name')||''}catch(e){}if(v){NAME=v;showMenu()}else{show('namebox');renderName()}},650);
 }
 function nameOk(v){
@@ -243,7 +287,8 @@ function openDomain(n,p){
  L.slice(PAGE*per,PAGE*per+per).forEach((lv,i)=>{
   const id=PAGE*per+i+1,b=document.createElement('div');
   b.className='case-box'+(id>u?' locked':'')+(id===u?' current':'')+(id<u?' done':'');
-  b.innerHTML=`${id}<small>${lv[0].length} lettres</small>`;
+  const st=(getStars()[n]||{})[id]||0;
+  b.innerHTML=`${id}${id%10===0?' 🔥':''}<small>${lv[0].length} lettres</small>`+(st?`<small style="color:var(--chalk);opacity:1">${'★'.repeat(st)}</small>`:'');
   b.onclick=id>u?()=>toast('Termine le niveau précédent !'):()=>startGame(n,id);
   c.appendChild(b);
  });
@@ -293,6 +338,7 @@ function renderKeyboard(){
 }
 function typeLetter(l){
  if(!G.enCours||G.lock)return;
+ click();
  const prev=G.found[G.found.length-1],n=prev.length;
  if(l===prev[G.idx]){G.cur[G.idx]=l;if(G.mod===G.idx)G.mod=-1}
  else{
@@ -350,13 +396,16 @@ function endGame(win,msg){
  const hasNext=G.id<(LEVELS[G.domain]||[]).length;
  if(win){
   cheer();
-  const first=G.id>=unlocked(G.domain),gain=first?20:3;
+  const first=G.id>=unlocked(G.domain),defi=G.id%10===0,used=G.tour-1;
+  const stars=used<=G.min?3:used<=G.min+2?2:1,S=getStars(),best=(S[G.domain]||{})[G.id]||0;
+  let gain=(first?20:3)*(defi?2:1);
+  if(stars>best){gain+=5*(stars-best);S[G.domain]=S[G.domain]||{};S[G.domain][G.id]=stars;LS.set('mot_stars',S)}
   setMawaba(getMawaba()+gain);unlock(G.domain,G.id+1);
   $('end-title').textContent='🏆 Victoire !';$('end-title').className='end-title';
-  $('end-stats').innerHTML=`<b>${G.cible}</b> trouvé en ${G.tour-1} tours<br><span class="gold">+${gain} Mawaba</span>`+(first?'':'<br><small>Niveau déjà réussi</small>');
+  $('end-stats').innerHTML=`<b>${G.cible}</b> trouvé en ${G.tour-1} tours<br><span style="font-size:1.6rem;color:var(--chalk)">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span><br><span class="gold">+${gain} Mawaba</span>`+(defi?'<br><small>🔥 Niveau défi : récompense doublée</small>':'')+(first?'':'<br><small>Niveau déjà réussi</small>')+(stars<3?`<br><small>Moins de ${G.min+1} tours = 3 étoiles</small>`:'');
   $('end-buttons').innerHTML=(hasNext?'<button class="pri" onclick="nextLevel()">Niveau suivant ▶</button>':'')+'<button class="alt" onclick="openDomain(G.domain)">Niveaux</button><button class="alt" onclick="showMenu()">Menu</button>';
  }else{
-  tone(392,349,.4,'triangle',.22);setTimeout(()=>tone(262,262,.8,'triangle',.22),450);
+  lose();
   $('end-title').textContent='💀 Perdu';$('end-title').className='end-title lose';
   const p=findPath(G.depart,G.cible);
   $('end-stats').innerHTML=`${msg}<br>Le mot était <b>${G.cible}</b>.`+(p?`<br><small>Chemin : ${p.join(' → ')}</small>`:'');
@@ -371,10 +420,10 @@ function reallyQuit(){closeAsk();G.enCours=false;clearInterval(G.tid);openDomain
 function buildStair(el,txt){el.innerHTML='';[...txt].forEach((l,k)=>{const i=document.createElement('i');i.textContent=l;i.style.setProperty('--k',k);el.appendChild(i)})}
 function renderName(){const v=($('nm').value||'').toUpperCase(),r=$('name-tiles');r.innerHTML='';r.style.setProperty('--n',Math.max(v.length,6));[...v].forEach(l=>{const b=document.createElement('div');b.className='tile edit';b.textContent=l;r.appendChild(b)})}
 function cks(t){let h=0x811c9dc5;t+='|sams-echelle-2026';for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
-function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify({n:NAME,m:getMawaba(),p:LS.get('mot_progress',{})}))));return b+'.'+cks(b)}
+function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify({n:NAME,m:getMawaba(),p:LS.get('mot_progress',{}),s:getStars()}))));return b+'.'+cks(b)}
 function readCode(c){try{const[b,k]=String(c).trim().split('.');if(!b||k!==cks(b))return null;const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&typeof o.m=='number'&&o.p?o:null}catch(e){return null}}
 function bkMake(){const c=makeCode();$('bk').value=c;try{navigator.clipboard.writeText(c);$('bkmsg').textContent='Code créé et copié. Garde-le précieusement.'}catch(e){$('bkmsg').textContent='Code créé : copie-le toi-même.'}}
-function bkRestore(){const o=readCode($('bk').value);if(!o){$('bkmsg').textContent='Code invalide ou abîmé.';return}setMawaba(o.m);LS.set('mot_progress',o.p);$('bkmsg').textContent=`Progression de ${o.n||'joueur'} restaurée : ${o.m} Mawaba.`}
+function bkRestore(){const o=readCode($('bk').value);if(!o){$('bkmsg').textContent='Code invalide ou abîmé.';return}setMawaba(o.m);LS.set('mot_progress',o.p);LS.set('mot_stars',o.s||{});$('bkmsg').textContent=`Progression de ${o.n||'joueur'} restaurée : ${o.m} Mawaba.`}
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(TT);TT=setTimeout(()=>{t.style.opacity=0},2000)}
 
 /* boutique (les achats seront branchés dans l'application Android) */

@@ -78,8 +78,8 @@ for w in sorted(WORDS):
 # Difficulté d'une paire = nombre d'étapes + un petit bonus pour les mots longs.
 # ---------------------------------------------------------------------------
 BLOC = 10
-POIDS = {2: .02, 3: .04, 4: .07, 5: .10, 6: .14, 7: .17, 8: .20, 9: .26}   # part des niveaux par nombre d'étapes
-def score(c): return c[2] + .55 * (len(c[0]) - 3)
+POIDS = {2: .01, 3: .02, 4: .04, 5: .08, 6: .13, 7: .19, 8: .25, 9: .28}   # part des niveaux par nombre d'étapes
+def score(c): return c[2] + .9 * (len(c[0]) - 3)   # les mots longs comptent beaucoup : ils arrivent tôt
 
 LV, STAT = {}, []
 for theme, txt in THEMES.items():
