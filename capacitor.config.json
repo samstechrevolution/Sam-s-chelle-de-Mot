@@ -1,0 +1,6 @@
+{
+  "appId": "com.samstechhouse.samsechelle",
+  "appName": "Sam’s Échelle de Mots",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
