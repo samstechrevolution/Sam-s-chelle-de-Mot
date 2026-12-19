@@ -1,58 +1,71 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Confidentialité · Sam’s Échelle de Mots</title>
+<title>Confidentialité · Échelle de Mots</title>
 <style>
-:root{--slate:#1d2733;--paper:#f4ecd8;--chalk:#f6c945}
+:root{--r:#e10600;--y:#ffd400;--k:#0b0b0b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--slate);color:#f3efe4;font:16px/1.6 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a0a08,#000 70%) fixed;color:#f3efe4;font:16px/1.6 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:20px 18px 60px}
-h1{color:var(--chalk);font-size:1.8rem;line-height:1.2;margin:8px 0 4px}
-h2{color:var(--chalk);font-size:1.15rem;margin:28px 0 6px;border-bottom:1px solid #ffffff22;padding-bottom:4px}
-a{color:var(--chalk)}.maj{opacity:.7;font-size:.9rem}
-.back{display:inline-block;margin-bottom:8px;text-decoration:none;border:1px solid #ffffff44;border-radius:10px;padding:6px 14px;color:#f3efe4}
-.note{background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:10px 14px}
-li{margin:4px 0}
+h1{color:var(--y);font-size:1.8rem;line-height:1.2;margin:8px 0 4px}
+h2{color:var(--y);font-size:1.15rem;margin:28px 0 6px;border-bottom:2px solid var(--r);padding-bottom:4px}
+a{color:var(--y)}.maj{opacity:.7;font-size:.9rem}
+.note{background:#ffffff12;border:1px solid #ffd40044;border-radius:12px;padding:10px 14px}
+li{margin:4px 0}.sig{text-align:center;font-weight:800;color:var(--y);margin-top:30px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #ffffff33;padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--y)}
 </style></head><body><main>
-<a class="back" href="index.html">← Retour au jeu</a>
 <h1>Politique de confidentialité</h1>
-<p class="maj">Dernière mise à jour : 18 décembre 2026</p>
-<p>Cette politique explique quelles informations « Sam’s Échelle de Mots » (le « jeu ») utilise, et pourquoi. Le jeu est édité par <b>Sam’s Tech House</b> (Togo), appelée « nous ». Elle s’applique à la version web (navigateur) et à la version Android.</p>
+<p class="maj">Sam’s Échelle de Mots · Dernière mise à jour : 19 décembre 2026</p>
+<p>Cette politique explique quelles informations l’application Android « Sam’s Échelle de Mots » (l’« application ») utilise et pourquoi. L’application est éditée par <b>Sam’s Tech House</b>, Togo (« nous »). En l’installant, tu reconnais avoir pris connaissance de cette politique.</p>
 
 <h2>1. En bref</h2>
-<div class="note">Pas de compte, pas d’e‑mail, pas de numéro de téléphone. Ton prénom, ta progression et tes Mawaba restent <b>sur ton appareil</b>. Nous ne recevons aucune donnée personnelle sur toi.</div>
+<div class="note">Pas de compte, pas d’e‑mail, pas de numéro de téléphone. Ta progression et tes Mawaba sont enregistrés sur ton téléphone. Les <b>publicités</b> (Google AdMob) et les <b>achats</b> (Google Play) sont gérés par Google, qui peut traiter certaines données techniques comme décrit plus bas. Nous ne vendons aucune donnée.</div>
 
-<h2>2. Ce qui est enregistré sur ton appareil</h2>
-<ul>
-<li>le prénom (ou pseudo) que tu choisis au premier lancement ;</li>
-<li>ta progression (niveaux réussis, étoiles), ton solde de Mawaba et tes réglages.</li></ul>
-<p>Ces données sont gardées dans le stockage local de ton navigateur ou de l’application. Elles ne nous sont pas envoyées. Tu peux les effacer à tout moment en supprimant les données du site ou de l’application (ou en la désinstallant). Le « code de sauvegarde » est généré sur ton appareil : c’est à toi de le conserver et de ne le partager qu’avec qui tu veux.</p>
+<h2>2. Données enregistrées sur ton téléphone</h2>
+<ul><li>le prénom ou pseudo que tu choisis au premier lancement ;</li>
+<li>ta progression (niveaux réussis, étoiles) et ton solde de Mawaba ;</li>
+<li>tes réglages (musique, sons).</li></ul>
+<p>Le « code de sauvegarde » est généré sur ton téléphone : c’est à toi de le garder et de ne le partager qu’avec qui tu veux.</p>
+<p>Ces données restent sur ton appareil et ne nous sont pas envoyées. Elles sont supprimées quand tu désinstalles l’application ou effaces ses données dans les réglages d’Android.</p>
 
-<h2>3. Ce que nous ne collectons pas</h2>
-<p>Nous ne collectons ni ta position, ni tes contacts, ni tes photos, ni ton micro, ni ton identité. Nous ne vendons aucune donnée.</p>
+<h2>3. Données traitées par des services tiers</h2>
+<table>
+<tr><th>Service</th><th>À quoi ça sert</th><th>Données possibles</th></tr>
+<tr><td><b>Google AdMob</b></td><td>afficher des publicités, dont des vidéos récompensées qui donnent des Mawaba</td><td>identifiant publicitaire de l’appareil, adresse IP (et position approximative qui en découle), informations sur l’appareil et l’application, interactions avec les annonces</td></tr>
+<tr><td><b>Google Play</b></td><td>acheter des packs de Mawaba et des objets, installer et mettre à jour l’application</td><td>informations d’achat et de paiement, gérées par Google ; nous ne voyons ni ne conservons ton moyen de paiement</td></tr>
+<tr><td><b>Google Play Services</b></td><td>fonctionnement et stabilité de l’application sur Android</td><td>données techniques de diagnostic</td></tr></table>
+<p>Ces services appliquent leurs propres règles : <a href="https://policies.google.com/privacy">policies.google.com/privacy</a> et <a href="https://policies.google.com/technologies/partner-sites">comment Google utilise les données des applications partenaires</a>.</p>
 
-<h2>4. Hébergement</h2>
-<p>La version web est hébergée sur GitHub Pages. Comme tout hébergeur, GitHub peut enregistrer des informations techniques de connexion (par exemple l’adresse IP) pour assurer le service et la sécurité, selon sa propre politique de confidentialité. Nous n’avons pas accès à ces journaux pour t’identifier.</p>
+<h2>4. Publicités personnalisées et consentement</h2>
+<p>Si tu joues depuis l’Espace économique européen, le Royaume‑Uni ou un pays qui l’exige, un message te demande ton choix sur les publicités personnalisées. Tu peux refuser : tu verras alors des publicités non personnalisées. Sur Android, tu peux aussi réinitialiser ou supprimer ton identifiant publicitaire et désactiver la personnalisation dans <i>Paramètres → Google → Annonces</i>.</p>
 
-<h2>5. Publicité et achats (version Android)</h2>
-<p>La version Android pourra afficher des publicités, notamment des vidéos récompensées, et proposer des achats intégrés. Dans ce cas, des services tiers (par exemple Google AdMob et Google Play) peuvent traiter des données comme l’identifiant publicitaire de ton appareil, l’adresse IP ou des informations sur l’appareil, selon leurs propres politiques :</p>
-<ul>
-<li>Google : <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></li></ul>
-<p>Tu peux limiter la personnalisation des publicités ou réinitialiser ton identifiant publicitaire dans les réglages de ton téléphone Android (Google → Annonces). Les paiements sont gérés par Google Play : nous ne voyons ni ne conservons tes informations de paiement.</p>
+<h2>5. Pourquoi ces données (bases légales)</h2>
+<ul><li>faire fonctionner le jeu et ses achats (exécution du service) ;</li>
+<li>afficher des publicités personnalisées (ton consentement, quand la loi le demande) ;</li>
+<li>sécurité et prévention de la fraude (intérêt légitime).</li></ul>
 
-<h2>6. Enfants</h2>
-<p>Le jeu n’est pas destiné aux jeunes enfants. Un mineur doit jouer avec l’accord d’un parent ou tuteur, en particulier avant tout achat. Nous ne demandons jamais d’informations personnelles, y compris aux mineurs. Si tu es parent et que tu as une question, écris‑nous.</p>
+<h2>6. Conservation</h2>
+<p>Les données du jeu restent sur ton téléphone jusqu’à ce que tu les supprimes. Les données traitées par Google sont conservées selon les règles de Google.</p>
 
-<h2>7. Tes droits</h2>
-<p>Comme les données restent sur ton appareil, tu les contrôles directement (consultation, modification du prénom, suppression). Pour toute question ou demande liée à tes données, contacte‑nous ; tu peux aussi saisir l’autorité de protection des données de ton pays. Pour le Togo, il s’agit de l’Instance de protection des données à caractère personnel (IPDCP), prévue par la loi n° 2019‑014 du 29 octobre 2019. Si tu joues depuis l’Union européenne, tu peux contacter l’autorité de ton pays de résidence.</p>
+<h2>7. Transferts internationaux</h2>
+<p>Google peut traiter des données dans d’autres pays que le tien, dans le cadre de ses propres engagements de protection.</p>
 
-<h2>8. Sécurité</h2>
-<p>Nous limitons au maximum les données traitées, ce qui réduit les risques. Aucun système n’est cependant totalement sûr : garde ton code de sauvegarde en lieu sûr.</p>
+<h2>8. Enfants</h2>
+<p>Le jeu s’adresse à un public général et n’est pas destinée aux enfants de moins de 13 ans. Nous ne demandons jamais d’informations personnelles. Un mineur doit obtenir l’accord d’un parent ou tuteur avant tout achat. Si tu es parent et penses que ton enfant a utilisé l’application, tu peux contrôler les achats via la <i>Validation des achats</i> et le <i>contrôle parental</i> de Google Play, et nous écrire.</p>
 
-<h2>9. Modifications</h2>
-<p>Nous pouvons mettre à jour cette politique, par exemple quand de nouvelles fonctions sont ajoutées. La date en haut de la page indique la dernière version.</p>
+<h2>9. Tes droits</h2>
+<p>Il n’y a pas de compte : tes données du jeu sont sur ton téléphone et tu les contrôles directement. Pour les données traitées par Google, tu peux exercer tes droits via <a href="https://myaccount.google.com/data-and-privacy">ton compte Google</a>. Pour toute question ou demande concernant l’application, écris‑nous. Tu peux aussi saisir l’autorité de protection des données de ton pays. Au Togo : l’Instance de protection des données à caractère personnel (IPDCP), prévue par la loi n° 2019‑014 du 29 octobre 2019. Dans l’Union européenne : l’autorité de ton pays de résidence.</p>
 
-<h2>10. Contact</h2>
-<p>Sam’s Tech House — <b>[samstechrevolution@gmail.com]</b></p>
-<p class="maj">© Sam’s Échelle de Mots</p>
-<p style="text-align:center;font-weight:800;color:var(--chalk)">by Sam's_Tech_House🔥</p>
+<h2>10. Suppression de tes données</h2>
+<p>Pour tout effacer : désinstalle l’application, ou ouvre <i>Paramètres → Applications → Échelle de Mots → Stockage → Effacer les données</i>. Nous ne détenons pas de copie de ta progression.</p>
+
+<h2>11. Sécurité</h2>
+<p>Les échanges avec les services tiers sont chiffrés. Aucun système n’est totalement sûr, mais nous limitons au maximum les données traitées.</p>
+
+<h2>12. Modifications</h2>
+<p>Nous pouvons mettre à jour cette politique, par exemple si de nouvelles fonctions sont ajoutées. La date en haut indique la dernière version.</p>
+
+<h2>13. Contact</h2>
+<p>Sam’s Tech House, Togo — <b>[ADRESSE E‑MAIL DE CONTACT]</b></p>
+<p class="maj" style="text-align:center">© Sam’s Échelle de Mots · Sam’s Tech House</p>
+<p class="sig">by Sam's_Tech_House🔥</p>
 </main></body></html>

@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sam’s Échelle de Mots</title>
 <style>
-:root{--slate:#1d2733;--slate2:#2c3b4d;--paper:#f4ecd8;--ink:#1b1f2a;--chalk:#f6c945;--mint:#5fd3a1;--coral:#ff6b6b;--sky:#6fb7ff}
+:root{--slate:#0b0b0b;--slate2:#2b1412;--paper:#f4ecd8;--ink:#1b1f2a;--chalk:#ffd400;--mint:#5fd3a1;--coral:#e8321f;--sky:#6fb7ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--slate);color:#f3efe4;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
-body{background:repeating-linear-gradient(0deg,transparent 0 39px,#ffffff0b 39px 40px),radial-gradient(ellipse at 50% -10%,#3a5873,var(--slate) 66%) fixed}
+body{background:repeating-linear-gradient(0deg,transparent 0 39px,#ffffff0b 39px 40px),radial-gradient(ellipse at 50% -10%,#4a0f0a,var(--slate) 66%) fixed}
 .screen{position:fixed;inset:0;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow-y:auto}
 .hidden{display:none!important}
 h1{font-weight:800;font-size:1.9rem;line-height:1.1;margin:10px 0 4px;text-align:center;color:var(--chalk);letter-spacing:.02em}
@@ -14,23 +14,38 @@ h1{font-weight:800;font-size:1.9rem;line-height:1.1;margin:10px 0 4px;text-align
 .card{background:#ffffff10;border:1px solid #ffffff1c;border-radius:14px;padding:14px;margin:8px 0}
 button{font:inherit;border:0;border-bottom:3px solid #0006;border-radius:12px;padding:13px;background:var(--slate2);color:#f3efe4;width:100%;margin:4px 0;cursor:pointer;transition:transform .08s}
 button:active{transform:translateY(2px);border-bottom-width:1px}button:disabled{opacity:.35}
-button.pri{background:var(--chalk);color:var(--ink);font-weight:800;border-bottom-color:#a47f12}
+button.pri{background:var(--chalk);color:var(--ink);font-weight:800;border-bottom-color:#a88b00}
 button.alt{background:transparent;border:1px solid #ffffff44}
 button.big{font-size:1.25rem;padding:18px}button.big small{display:block;font-size:.72rem;font-weight:400;opacity:.8}
 .row{display:flex;gap:8px}.back{width:auto;align-self:flex-start;padding:8px 14px;margin:0 0 6px}
 .gold{color:var(--chalk);font-weight:700}
-input,textarea{font:inherit;width:100%;padding:14px;border-radius:12px;border:2px dashed #ffffff44;background:#0e151d;color:#f3efe4;margin:8px 0;-webkit-user-select:text;user-select:text;text-align:center}
+input,textarea{font:inherit;width:100%;padding:14px;border-radius:12px;border:2px dashed #ffffff44;background:#120808;color:#f3efe4;margin:8px 0;-webkit-user-select:text;user-select:text;text-align:center}
 textarea{text-align:left;border-style:solid}
-#splash{position:fixed;inset:0;z-index:100;background:#0b0b0b;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity .6s}
-#splash .b1,#splash .b2{position:absolute;width:170%;left:-35%;height:22%;transform:rotate(-16deg)}
-#splash .b1{top:12%;background:#ffd400}#splash .b2{bottom:10%;background:#e10600}
-.plate{position:relative;background:#0b0b0b;border:4px solid #ffd400;border-radius:22px;padding:26px 34px;text-align:center;box-shadow:10px 10px 0 #e10600;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
-.plate svg{width:84px;display:block;margin:0 auto 10px}
-.plate .name{font:900 2rem/1.05 system-ui,sans-serif;color:#ffd400;letter-spacing:.04em}.plate b{color:#fff}
-.plate .tag{margin-top:10px;color:#e10600;font-weight:700;letter-spacing:.3em;font-size:.72rem}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-#loading-status{position:relative;margin-top:22px;font-size:.9rem;color:var(--chalk);font-weight:700;text-align:center;padding:0 20px}
-#btn-start{position:relative;width:80%;max-width:320px;margin-top:14px;display:none}
+/* accueil : des ronds rouge / jaune / noir qui se mélangent */
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#2a0a08,#000 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:opacity .6s}
+.orbs{--u:min(1vh,1.9vw);display:flex;flex-direction:column;align-items:center}
+.orb{position:relative;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:calc(var(--u)*-3.4);animation:drop .95s cubic-bezier(.2,1.35,.4,1) both;box-shadow:0 0 calc(var(--u)*3) #e1060055}
+.orb:first-child{margin-top:0}
+.orb::before{content:"";position:absolute;inset:-60%;background:conic-gradient(#e10600,#ffd400,#0b0b0b,#e10600,#ffd400,#0b0b0b,#e10600);animation:spin 9s linear infinite}
+.orb:nth-child(even)::before{animation-direction:reverse;animation-duration:12s}
+.orb .in{position:relative;width:84%;height:84%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.o1{width:calc(var(--u)*17);height:calc(var(--u)*17);animation-delay:.05s}.o1 .in{background:radial-gradient(circle at 35% 30%,#ffd400,#ff9a00 45%,#e10600)}
+.o2{width:calc(var(--u)*27);height:calc(var(--u)*27);animation-delay:.3s}.o2 .in{background:radial-gradient(circle,#1d1d1d,#000);font:900 calc(var(--u)*3.4)/1.05 system-ui,sans-serif;color:#ffd400;letter-spacing:.04em}.o2 b{color:#fff}
+.o3{width:calc(var(--u)*15);height:calc(var(--u)*15);animation-delay:.55s}.o3 .in{background:radial-gradient(circle at 40% 30%,#ff3b2f,#e10600 60%,#7a0300);font:800 calc(var(--u)*2)/1 system-ui,sans-serif;color:#ffd400;letter-spacing:.22em;padding-left:.22em}
+.o4{width:calc(var(--u)*24);height:calc(var(--u)*24);animation-delay:.8s}.o4 .in{background:linear-gradient(155deg,#ffd400,#e10600 55%,#0b0b0b);font:italic 800 calc(var(--u)*3.6)/1.05 Georgia,serif;color:#fff;text-shadow:0 calc(var(--u)*.3) 0 #000}
+.o1 svg{width:60%}
+@keyframes drop{from{transform:translateY(-110vh) scale(.6);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}
+#loading-status{position:relative;margin-top:calc(var(--u,7px)*2);font-size:.85rem;color:#ffd400;font-weight:700;text-align:center;padding:0 20px;animation:fade 1s 1.4s both}
+#btn-start{position:relative;width:78%;max-width:300px;margin-top:6px;display:none;background:linear-gradient(90deg,#e10600,#ffd400);color:#000;font-weight:900;border-bottom-color:#7a0300;font-size:1.1rem}
+/* paysage derrière le jeu : change tous les 10 niveaux */
+#scene{position:fixed;inset:0;z-index:0;overflow:hidden;transition:background 1s}
+#scene::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#000a)}
+#sc-astre{position:absolute;top:calc(env(safe-area-inset-top) + 80px);right:9%;font-size:62px;line-height:1;opacity:.9;animation:flotte 6s ease-in-out infinite}
+#sc-etoiles{position:absolute;inset:0;opacity:0;transition:opacity 1s;background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff,transparent),radial-gradient(1.4px 1.4px at 30% 38%,#fff,transparent),radial-gradient(1.8px 1.8px at 55% 12%,#fff,transparent),radial-gradient(1.4px 1.4px at 72% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 88% 15%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 62%,#fff,transparent),radial-gradient(1.4px 1.4px at 64% 55%,#fff,transparent),radial-gradient(1.2px 1.2px at 92% 48%,#fff,transparent)}
+#sc-sol{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
+@keyframes flotte{50%{transform:translateY(-10px)}}
 .top{display:flex;justify-content:space-between;align-items:center}
 .badge{background:var(--chalk);color:var(--ink);padding:6px 14px;border-radius:20px;font-weight:800;font-size:.9rem}
 .stair{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:30px 0 6px;height:92px}
@@ -43,13 +58,13 @@ textarea{text-align:left;border-style:solid}
 .nameplate::before{left:-6px}.nameplate::after{right:-6px}
 #name-tiles{justify-content:center;min-height:40px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.domain-card{background:#ffffff12;border:1px solid #ffffff22;border-top:6px solid var(--c,#f6c945);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer}
+.domain-card{background:#ffffff12;border:1px solid #ffffff22;border-top:6px solid var(--c,#ffd400);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer}
 .domain-card .ic{font-size:1.7rem}.domain-card b{display:block;margin:2px 0}.domain-card small{opacity:.7}
 .domain-card:active{background:#ffffff30}
 .cases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .case-box{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;padding:10px 0;text-align:center;font-weight:800;cursor:pointer}
 .case-box small{display:block;font-weight:400;font-size:.62rem;opacity:.65}
-.case-box.locked{opacity:.3;cursor:not-allowed}.case-box.current{border-color:var(--chalk);box-shadow:0 0 12px #f6c94577}
+.case-box.locked{opacity:.3;cursor:not-allowed}.case-box.current{border-color:var(--chalk);box-shadow:0 0 12px #ffd40077}
 .case-box.done{background:#5fd3a122;border-color:#5fd3a177}
 .pager{display:flex;align-items:center;gap:8px}.pager button{width:48px}.pager span{flex:1;text-align:center}
 .hud{display:flex;justify-content:space-between;background:#00000040;padding:8px 12px;border-radius:12px;font-weight:700;font-size:.9rem;margin:6px 0}
@@ -58,8 +73,8 @@ textarea{text-align:left;border-style:solid}
 #ladder{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;min-height:60px}
 .word-row{display:flex;gap:5px;--t:min(50px,calc((min(100vw,560px) - 48px)/var(--n) - 5px))}
 .tile{width:var(--t);height:var(--t);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--t)*.55);border-radius:9px;background:#ffffff1a;border:2px solid transparent;transition:.2s}
-.tile.done{opacity:.6}.tile.done.chg{opacity:1;background:#f6c94533;border-color:var(--chalk);color:var(--chalk)}
-.tile.edit{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #0007}.tile.edit.act{border-color:var(--chalk);box-shadow:0 0 0 3px #f6c94577,0 3px 0 #0007}
+.tile.done{opacity:.6}.tile.done.chg{opacity:1;background:#ffd40033;border-color:var(--chalk);color:var(--chalk)}
+.tile.edit{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #0007}.tile.edit.act{border-color:var(--chalk);box-shadow:0 0 0 3px #ffd40077,0 3px 0 #0007}
 .tile.edit.chg{background:#ffe9a8}
 .tile.hint{background:var(--sky)!important;color:var(--ink);animation:pulse 1s infinite}
 .tile.error{background:var(--coral)!important;color:#fff;animation:shake .3s}
@@ -69,9 +84,9 @@ textarea{text-align:left;border-style:solid}
 .pw span{font-size:1.15rem}.pw .c{color:var(--chalk);font-weight:800}
 #keyboard{display:flex;flex-direction:column;gap:5px}.krow{display:flex;gap:4px;justify-content:center}
 .key{flex:1;max-width:42px;margin:0;padding:12px 0;font-weight:800;border-radius:8px}
-.key.wide{max-width:64px;background:var(--coral);color:#fff}.key.ok{max-width:none;background:var(--chalk);color:var(--ink);padding:13px 0;margin-top:2px;border-bottom-color:#a47f12}
+.key.wide{max-width:64px;background:var(--coral);color:#fff}.key.ok{max-width:none;background:var(--chalk);color:var(--ink);padding:13px 0;margin-top:2px;border-bottom-color:#a88b00}
 #end-modal,#ask-modal{position:fixed;inset:0;background:#000c;display:flex;justify-content:center;align-items:center;z-index:200;padding:20px}
-.end{background:#22313f;padding:24px;border-radius:18px;text-align:center;width:100%;max-width:340px;border:2px solid var(--chalk)}
+.end{background:#1a0b0a;padding:24px;border-radius:18px;text-align:center;width:100%;max-width:340px;border:2px solid var(--chalk)}
 .end-title{font-size:1.7rem;font-weight:800;color:var(--mint);margin:0 0 8px}.end-title.lose{color:var(--coral)}
 .end-stats{opacity:.9;margin-bottom:16px;line-height:1.5}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:#000d;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700;text-align:center;z-index:300;max-width:90%}
@@ -80,11 +95,17 @@ details{background:#ffffff10;border:1px solid #ffffff1c;border-radius:12px;paddi
 details ul,details p{font-size:.9rem;line-height:1.5}
 </style></head><body>
 
-<div id="splash"><div class="b1"></div><div class="b2"></div>
- <div class="plate"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#ffd400" stroke="#e10600" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#0b0b0b"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg>
- <div class="name">SAM’S<br><b>TECH HOUSE</b></div><div class="tag">PRÉSENTE</div></div>
+<div id="scene" class="hidden"><div id="sc-etoiles"></div><div id="sc-astre"></div><svg id="sc-sol" viewBox="0 0 400 140" preserveAspectRatio="none"></svg></div>
+
+<div id="splash">
+ <div class="orbs">
+  <div class="orb o1"><div class="in"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#0b0b0b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#ffd400"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg></div></div>
+  <div class="orb o2"><div class="in"><span>SAM’S</span><b>TECH HOUSE</b></div></div>
+  <div class="orb o3"><div class="in">PRÉSENTE</div></div>
+  <div class="orb o4"><div class="in"><span>Échelle</span><span>de Mots</span></div></div>
+ </div>
  <div id="loading-status">Chargement du dictionnaire…</div>
- <button id="btn-start" class="pri" onclick="startApp()">▶ JOUER</button></div>
+ <button id="btn-start" onclick="startApp()">▶ JOUER</button></div>
 
 <div id="namebox" class="screen hidden">
  <p class="kicker">NOUVEAU GRIMPEUR</p><h1>Qui grimpe l’échelle ?</h1>
@@ -99,7 +120,7 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <button class="pri big" onclick="openDomains()">Grimper ▲<small>16 thèmes · 1000 niveaux chacun</small></button>
  <div class="row"><button onclick="openShop()">🛒 Boutique</button><button onclick="show('help')">❓ Aide et règles</button></div>
  <div class="row"><button class="alt" id="b-music" onclick="toggleMusic()"></button><button class="alt" id="b-sfx" onclick="toggleSfx()"></button></div>
- <p class="s" style="margin-top:auto;padding-top:18px;font-size:.78rem"><a href="conditions.html" style="color:#f6c945">Conditions d’utilisation</a> · <a href="confidentialite.html" style="color:#f6c945">Confidentialité</a></p>
+ <p class="s" style="margin-top:auto;padding-top:18px;font-size:.78rem"><a href="conditions.html" style="color:#ffd400">Conditions d’utilisation</a> · <a href="confidentialite.html" style="color:#ffd400">Confidentialité</a></p>
  <p class="sig">by Sam's_Tech_House🔥</p></div>
 
 <div id="domains-screen" class="screen hidden">
@@ -160,19 +181,19 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <li>Ton prénom, ta progression et tes Mawaba sont enregistrés uniquement sur ton appareil. Le jeu n’envoie aucune donnée personnelle.</li>
  <li>Si de la publicité ou des achats sont proposés, les services concernés (par exemple Google AdMob et Google Play) peuvent traiter des données comme l’identifiant publicitaire de ton appareil, selon leurs propres politiques.</li>
  <li>Pour tout effacer, supprime les données de l’application ou du navigateur.</li>
- <li><a href="confidentialite.html" style="color:#f6c945">Politique de confidentialité complète</a></li></ul></details>
- <p class="s" style="margin-top:12px"><a href="conditions.html" style="color:#f6c945">Conditions d’utilisation complètes</a> · <a href="confidentialite.html" style="color:#f6c945">Confidentialité</a></p>
+ <li><a href="confidentialite.html" style="color:#ffd400">Politique de confidentialité complète</a></li></ul></details>
+ <p class="s" style="margin-top:12px"><a href="regles.html" style="color:#ffd400">Règles du jeu</a> · <a href="conditions.html" style="color:#ffd400">Conditions d’utilisation complètes</a> · <a href="confidentialite.html" style="color:#ffd400">Confidentialité</a></p>
  <p class="sig">by Sam's_Tech_House🔥</p></div>
 
 <div id="end-modal" class="hidden"><div class="end"><h2 class="end-title" id="end-title"></h2><div class="end-stats" id="end-stats"></div><div id="end-buttons"></div></div></div>
-<div id="ask-modal" class="hidden"><div class="end"><h2 class="end-title" style="color:#f6c945">Abandonner ?</h2><div class="end-stats">Tu perdras la progression de cette partie.</div><button class="pri" onclick="closeAsk()">Continuer à jouer</button><button class="alt" onclick="reallyQuit()">Abandonner</button></div></div>
+<div id="ask-modal" class="hidden"><div class="end"><h2 class="end-title" style="color:#ffd400">Abandonner ?</h2><div class="end-stats">Tu perdras la progression de cette partie.</div><button class="pri" onclick="closeAsk()">Continuer à jouer</button><button class="alt" onclick="reallyQuit()">Abandonner</button></div></div>
 <div id="toast"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const DOMAINS=[['Classique','🔤'],['Sport','⚽'],['Musique','🎵'],['Cuisine','🍳'],['Animaux','🐾'],['Nature','🌿'],['Corps','🖐️'],['Maison','🏠'],['Mode','👗'],['École','🏫'],['Métiers','🛠️'],['Transport','🚆'],['Technologie','💻'],['Mer','🌊'],['Météo','⛅'],['Voyage','🧳']];
 const PW={indice:100,clear:50,turns:150,time:200};
-const COLORS=['#f6c945','#5fd3a1','#ff8fab','#ffa94d','#a3d977','#7bd88f','#ff7b7b','#9b8cff','#f78fb3','#6fb7ff','#ffb347','#56ccf2','#b28dff','#4fd1c5','#8ecae6','#e9c46a'];
+const COLORS=['#ffd400','#5fd3a1','#ff8fab','#ffa94d','#a3d977','#7bd88f','#ff7b7b','#9b8cff','#f78fb3','#6fb7ff','#ffb347','#56ccf2','#b28dff','#4fd1c5','#8ecae6','#e9c46a'];
 const ROWS=['AZERTYUIOP','QSDFGHJKLM','WXCVBN'];
 const FALLBACK='MER MIR MIL FIL SEL FER LIT AIR EAU CHAT CHAR CHER CHOC CHOU MAISON SAISON RAISON NOTE MOTE BOTE MOTS TOTE'.split(' ');
 let DICO=new Set(),LEVELS={},G={enCours:false},NAME='Joueur',PAGE=0,TT;
@@ -256,7 +277,7 @@ async function init(){
  $('loading-status').textContent=secours?'Mode de secours : mots.txt et niveaux.json manquent':'Prêt !';
  $('btn-start').style.display='block';
 }
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden');$('ask-modal').classList.add('hidden')}
+function show(id){$('scene').classList.toggle('hidden',id!=='game-screen');document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');$('end-modal').classList.add('hidden');$('ask-modal').classList.add('hidden')}
 function startApp(){
  audio();startMusic();$('splash').style.opacity=0;
  setTimeout(()=>{$('splash').style.display='none';let v='';try{v=localStorage.getItem('mot_name')||''}catch(e){}if(v){NAME=v;showMenu()}else{show('namebox');renderName()}},650);
@@ -295,6 +316,28 @@ function openDomain(n,p){
  show('levels-screen');
 }
 
+/* paysages : un nouveau décor tous les PAYSAGE_PAS niveaux (mets 20 pour changer moins souvent) */
+const PAYSAGE_PAS=10;
+const PAYSAGES=[
+ {n:'Savane au lever du jour',ciel:['#ffb347','#7a1f0e'],sol:'#1f0905',astre:'☀️',type:'collines'},
+ {n:'Désert doré',ciel:['#ffd400','#c2410c'],sol:'#3a1a05',astre:'🌞',type:'collines'},
+ {n:'Nuit étoilée',ciel:['#0b1030','#2a0a30'],sol:'#05030c',astre:'🌙',type:'montagnes',nuit:1},
+ {n:'Montagnes enneigées',ciel:['#9ec9ff','#3a4a7a'],sol:'#101725',astre:'❄️',type:'montagnes'},
+ {n:'Forêt tropicale',ciel:['#2a7a3a','#06240f'],sol:'#03120a',astre:'🌤️',type:'collines'},
+ {n:'Océan au couchant',ciel:['#ff6b3d','#1b2a6b'],sol:'#0b1030',astre:'🌅',type:'vagues'},
+ {n:'Volcan',ciel:['#e10600','#1a0300'],sol:'#0b0200',astre:'🌋',type:'montagnes'},
+ {n:'Ville la nuit',ciel:['#1a1a3a','#7a0300'],sol:'#050508',astre:'🌙',type:'ville',nuit:1},
+ {n:'Aurore polaire',ciel:['#0b3d3a','#2a0a50'],sol:'#04080c',astre:'✨',type:'montagnes',nuit:1},
+ {n:'Coucher de soleil rouge',ciel:['#ffd400','#e10600'],sol:'#1a0200',astre:'🌇',type:'collines'}];
+const SOLS={collines:'M0 140V80Q60 40 120 75T240 70T400 60V140Z',montagnes:'M0 140V90L60 40L100 80L150 30L210 85L260 45L320 90L360 60L400 85V140Z',
+ ville:'M0 140V70h30V45h25v30h20V30h30v50h25V60h30v35h20V65h30v40h25V70h35v40h30V140Z',vagues:'M0 140V90Q25 70 50 90T100 90T150 90T200 90T250 90T300 90T350 90T400 90V140Z'};
+function setScene(id){
+ const p=PAYSAGES[Math.floor((id-1)/PAYSAGE_PAS)%PAYSAGES.length],s=$('scene');
+ s.style.background=`linear-gradient(${p.ciel[0]},${p.ciel[1]})`;
+ $('sc-astre').textContent=p.astre;$('sc-etoiles').style.opacity=p.nuit?1:0;
+ $('sc-sol').innerHTML=`<path d="${SOLS[p.type]}" fill="${p.sol}"/>`;
+ return p;
+}
 /* partie */
 function startGame(n,id){
  const lv=(LEVELS[n]||[])[id-1];if(!lv)return;
@@ -304,6 +347,7 @@ function startGame(n,id){
  G.temps=Math.round((40+22*lv[2])*Math.max(.5,1-.015*bloc)); // temps : -1,5 % tous les 10 niveaux, jusqu'à -50 %
  $('game-title').textContent=`${n} · Niveau ${id}`+(id%10===0?' 🔥':'');$('target-word').textContent=G.cible;
  renderLadder();renderKeyboard();updateHUD();show('game-screen');startTimer();
+ const pay=setScene(id);if(id>1&&(id-1)%PAYSAGE_PAS===0)toast('🌄 Nouveau paysage : '+pay.n);
 }
 function startTimer(){clearInterval(G.tid);G.tid=setInterval(()=>{if(!G.enCours||G.paused)return;G.temps--;updateHUD();if(G.temps<=0)endGame(false,'Temps écoulé !')},1000)}
 const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');

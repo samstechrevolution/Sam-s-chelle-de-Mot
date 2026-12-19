@@ -1,0 +1,33 @@
+name: Créer la clé de signature (une seule fois)
+
+# AVANT de lancer : dans Settings > Secrets and variables > Actions, crée deux secrets :
+#   KEY_ALIAS          (un nom, ex. mawaba)
+#   KEYSTORE_PASSWORD  (un mot de passe long que tu notes ailleurs)
+# Utilise un dépôt PRIVÉ : le fichier produit est ta clé.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Fabriquer la clé
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          keytool -genkeypair -keystore cle.jks -storetype PKCS12 -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=Sams Tech House, O=Sams Tech House, C=TG"
+          base64 -w 0 cle.jks > cle.jks.b64
+      - name: Récupérer la clé (disponible 1 jour)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cle-de-signature
+          path: |
+            cle.jks
+            cle.jks.b64
+          retention-days: 1
