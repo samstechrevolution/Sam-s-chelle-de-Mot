@@ -120,6 +120,7 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <button class="pri big" onclick="openDomains()">Grimper ▲<small>16 thèmes · 1000 niveaux chacun</small></button>
  <div class="row"><button onclick="openShop()">🛒 Boutique</button><button onclick="show('help')">❓ Aide et règles</button></div>
  <div class="row"><button class="alt" id="b-music" onclick="toggleMusic()"></button><button class="alt" id="b-sfx" onclick="toggleSfx()"></button></div>
+ <div class="row"><button class="alt" id="b-en" onclick="toggleEn()"></button></div>
  <p class="s" style="margin-top:auto;padding-top:18px;font-size:.78rem"><a href="conditions.html" style="color:#ffd400">Conditions d’utilisation</a> · <a href="confidentialite.html" style="color:#ffd400">Confidentialité</a></p>
  <p class="sig">by Sam's_Tech_House🔥</p></div>
 
@@ -196,7 +197,7 @@ const PW={indice:100,clear:50,turns:150,time:200};
 const COLORS=['#ffd400','#5fd3a1','#ff8fab','#ffa94d','#a3d977','#7bd88f','#ff7b7b','#9b8cff','#f78fb3','#6fb7ff','#ffb347','#56ccf2','#b28dff','#4fd1c5','#8ecae6','#e9c46a'];
 const ROWS=['AZERTYUIOP','QSDFGHJKLM','WXCVBN'];
 const FALLBACK='MER MIR MIL FIL SEL FER LIT AIR EAU CHAT CHAR CHER CHOC CHOU MAISON SAISON RAISON NOTE MOTE BOTE MOTS TOTE'.split(' ');
-let DICO=new Set(),LEVELS={},G={enCours:false},NAME='Joueur',PAGE=0,TT;
+let DICO=new Set(),DEN=new Set(),EN_ON=true,LEVELS={},G={enCours:false},NAME='Joueur',PAGE=0,TT;
 
 /* sons : tout est fabriqué par le navigateur (aucun fichier, aucun droit d'auteur) */
 let AC=null,MG=null,mTimer=null,mNext=0,mStep=0,MUSIC=true,SFX=true;const AX=typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
@@ -238,8 +239,9 @@ function lose(){
 }
 if(document.addEventListener){document.addEventListener('pointerdown',audio);
  document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()}catch(e){}})}
-function refreshSound(){$('b-music').textContent=MUSIC?'🎵 Musique : oui':'🔇 Musique : non';$('b-sfx').textContent=SFX?'🔊 Sons : oui':'🔈 Sons : non'}
+function refreshSound(){$('b-music').textContent=MUSIC?'🎵 Musique : oui':'🔇 Musique : non';$('b-sfx').textContent=SFX?'🔊 Sons : oui':'🔈 Sons : non';$('b-en').textContent=EN_ON?'🇬🇧 Mots anglais : oui':'🇬🇧 Mots anglais : non'}
 function toggleMusic(){audio();MUSIC=!MUSIC;LS.set('mot_music',MUSIC);if(MG)MG.gain.value=MUSIC?VOL:0;MUSIC?startMusic():stopMusic();refreshSound()}
+function toggleEn(){audio();EN_ON=!EN_ON;LS.set('mot_en',EN_ON);refreshSound();click()}
 function toggleSfx(){audio();SFX=!SFX;LS.set('mot_sfx',SFX);refreshSound();click()}
 
 /* sauvegarde */
@@ -258,18 +260,22 @@ function findPath(a,b,cap=60000){
   for(let i=0;i<u.length;i++)for(let j=0;j<26;j++){
    const c=AL[j];if(c===u[i])continue;
    const w=u.slice(0,i)+c+u.slice(i+1);
-   if(DICO.has(w)&&!(w in par)){par[w]=u;if(w===b){const p=[b];let x=b;while(par[x]!==null){x=par[x];p.unshift(x)}return p}q.push(w)}
+   if(okW(w)&&!(w in par)){par[w]=u;if(w===b){const p=[b];let x=b;while(par[x]!==null){x=par[x];p.unshift(x)}return p}q.push(w)}
   }
  }
  return null;
 }
 
 /* chargement : mots.txt et niveaux.json sont fabriqués par generer.py */
+const okW=w=>DICO.has(w)||(EN_ON&&DEN.has(w));
+/* mots_en.txt = mots anglais (bonne réponse acceptée) ; mots_extra.txt = tes propres mots à ajouter, un par ligne */
+async function loadList(url,set,clean){try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)return;for(const w of(await r.text()).split('\n')){let x=w.trim();if(clean)x=x.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(x)set.add(x)}}catch(e){}}
 async function init(){
- MUSIC=LS.get('mot_music',true);SFX=LS.get('mot_sfx',true);refreshSound();
+ MUSIC=LS.get('mot_music',true);SFX=LS.get('mot_sfx',true);EN_ON=LS.get('mot_en',true);refreshSound();
  for(const k in PW){$('c-'+k).textContent=PW[k];$('h-'+k).textContent=PW[k]}
  buildStair($('stair'),'ÉCHELLE');
- try{const r=await fetch('mots.txt',{cache:'no-cache'});if(!r.ok)throw 0;for(const w of(await r.text()).split('\n')){const x=w.trim();if(x)DICO.add(x)}}catch(e){}
+ await loadList('mots.txt',DICO,false);
+ await Promise.all([loadList('mots_extra.txt',DICO,true),loadList('mots_en.txt',DEN,false)]);
  const secours=DICO.size<1000;
  if(secours)FALLBACK.forEach(w=>DICO.add(w));
  try{if(secours)throw 0;const r=await fetch('niveaux.json',{cache:'no-cache'});if(!r.ok)throw 0;LEVELS=await r.json()}
@@ -408,7 +414,8 @@ function valider(){
  if(d===0)return toast('Change une lettre !');
  if(d>1)return toast('Une seule lettre à la fois !');
  G.tour++;
- if(DICO.has(nw)){
+ if(okW(nw)){
+  if(!DICO.has(nw))toast('🇬🇧 Mot anglais accepté');
   tone(600,800,.1,'sine',.15);G.found.push(nw);G.mod=-1;G.idx=0;
   if(nw===G.cible)return endGame(true);
   if(G.tour>G.maxTours)return endGame(false,'Plus de tours !');

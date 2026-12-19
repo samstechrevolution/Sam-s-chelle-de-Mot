@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sam's Échelle de Mots : fabrique mots.txt (dictionnaire) et niveaux.json (1000 niveaux par thème).
-Usage : python3 generer.py <liste de mots .json ou .txt> [niveaux par thème]"""
+Usage : python3 generer.py <liste française .json ou .txt> [niveaux par thème] [liste anglaise .json ou .txt]"""
 import json, re, sys, os, random, unicodedata
 from collections import deque, defaultdict
 
@@ -36,6 +36,14 @@ raw = json.load(open(SRC, encoding='utf-8')) if SRC.endswith('.json') else open(
 WORDS = {w for w in map(norm, raw) if re.fullmatch(r'[A-Z]{3,10}', w)}
 print('mots valides (3 à 10 lettres, sans accents) :', len(WORDS))
 open('mots.txt', 'w', encoding='utf-8').write('\n'.join(sorted(WORDS)))
+
+# Mots anglais (facultatif) : acceptés comme coups valides dans le jeu, mais jamais utilisés pour fabriquer les niveaux
+EN_SRC = sys.argv[3] if len(sys.argv) > 3 else None
+if EN_SRC and os.path.exists(EN_SRC):
+    raw_en = json.load(open(EN_SRC, encoding='utf-8')) if EN_SRC.endswith('.json') else open(EN_SRC, encoding='utf-8').read().split()
+    EN_WORDS = {w for w in map(norm, raw_en) if re.fullmatch(r'[A-Z]{3,10}', w)} - WORDS
+    open('mots_en.txt', 'w', encoding='utf-8').write('\n'.join(sorted(EN_WORDS)))
+    print('mots anglais en plus :', len(EN_WORDS))
 
 # Graphe : deux mots sont voisins s'ils ne diffèrent que par une lettre
 B = defaultdict(list)
