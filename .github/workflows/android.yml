@@ -1,58 +1,107 @@
 name: Construire l'APK de test (Échelle de Mots)
+
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "debug = APK à installer pour tester | release = fichier .aab signé pour le Play Store"
+        type: choice
+        options: [debug, release]
+        default: debug
+
 permissions:
   contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - name: Installer Capacitor
-        run: npm install
+
+      # Tout le jeu est copié (index.html, mots.txt, mots_en.txt, mots_extra.txt, niveaux.json, pages légales, icônes web...)
       - name: Préparer le jeu et les icônes
         run: |
-          mkdir -p www assets
-          cp *.html mots.txt niveaux.json icon-192.png www/
-          cp icon-1024.png assets/icon-only.png
-          cp icon-foreground.png assets/icon-foreground.png
-          cp icon-background.png assets/icon-background.png
+          rm -rf www assets_icones && mkdir www assets_icones
+          rsync -a --exclude='.git' --exclude='.github' --exclude='android' --exclude='node_modules' --exclude='www' --exclude='assets_icones' --exclude='package*.json' --exclude='capacitor.config.json' --exclude='generer.py' --exclude='dico.yml' --exclude='*.md' --exclude='icon-1024.png' --exclude='icon-foreground.png' --exclude='icon-background.png' ./ www/
+          test -f www/index.html || (echo "ERREUR : index.html introuvable à la racine du dépôt" && exit 1)
+          echo "Fichiers dans www :" && ls www
+          test -f www/mots_en.txt && echo "mots_en.txt présent" || echo "ATTENTION : mots_en.txt absent (lance d'abord « Générer les mots et les niveaux »)"
+          # icônes pour Android (si elles existent)
+          [ -f icon-1024.png ] && cp icon-1024.png assets_icones/icon-only.png || true
+          [ -f icon-foreground.png ] && cp icon-foreground.png assets_icones/icon-foreground.png || true
+          [ -f icon-background.png ] && cp icon-background.png assets_icones/icon-background.png || true
+
+      - name: Installer Capacitor
+        run: npm install
+
       - name: Créer le projet Android
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+
       - name: Générer les icônes Android
         continue-on-error: true
-        run: npx @capacitor/assets generate --android
+        run: |
+          if [ -f assets_icones/icon-only.png ]; then npx @capacitor/assets generate --android --assetPath assets_icones; else echo "Pas d'icône : icône par défaut"; fi
+
       - name: Copier le jeu dans Android
         run: npx cap sync android
+
       - name: Verrouiller en portrait
         run: |
-          python3 - <<'PY'
-          import re
-          p='android/app/src/main/AndroidManifest.xml'
-          s=open(p,encoding='utf-8').read()
-          s=re.sub(r'<activity',r'<activity android:screenOrientation="portrait"',s,count=1)
-          open(p,'w',encoding='utf-8').write(s)
-          PY
-      - name: Construire l'APK
-        working-directory: android
-        run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'screenOrientation' "$M" || sed -i 's/<activity /<activity android:screenOrientation="portrait" /' "$M"
+
+      - name: Construire l'APK (test)
+        if: ${{ inputs.type != 'release' }}
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Construire le fichier Play Store (.aab)
+        if: ${{ inputs.type == 'release' }}
+        run: cd android && chmod +x gradlew && ./gradlew bundleRelease
+
+      - name: Signer le fichier .aab
+        id: signer
+        if: ${{ inputs.type == 'release' }}
+        uses: r0adkll/sign-android-release@v1
         with:
-          name: sams-echelle-apk
+          releaseDirectory: android/app/build/outputs/bundle/release
+          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
+
+      - name: Récupérer l'APK de test
+        if: ${{ inputs.type != 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Echelle-de-Mots-APK-test
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Publier dans les Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk SamsEchelle-test.apk
-          gh release delete dernier-test --yes --cleanup-tag || true
-          gh release create dernier-test SamsEchelle-test.apk --title "APK de test" --notes "Version de test installable sur Android." --prerelease
+        if: ${{ inputs.type != 'release' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: APK de test n° ${{ github.run_number }}
+          prerelease: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Récupérer le fichier pour le Play Store
+        if: ${{ inputs.type == 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Echelle-de-Mots-Play-Store-AAB
+          path: ${{ steps.signer.outputs.signedReleaseFile }}
