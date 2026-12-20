@@ -1,8 +1,8 @@
 {
-  "name": "echelle-de-mots",
+  "name": "jeu-sams-tech-house",
   "version": "1.0.0",
   "private": true,
-  "description": "Sam's Échelle de Mots, par Sam's Tech House",
+  "description": "Jeu de Sam's Tech House",
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0"

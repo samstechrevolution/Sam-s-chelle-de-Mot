@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sam’s Échelle de Mots</title>
+<title>Words ladder High Level 2027</title>
 <style>
 :root{--slate:#0b0b0b;--slate2:#2b1412;--paper:#f4ecd8;--ink:#1b1f2a;--chalk:#ffd400;--mint:#5fd3a1;--coral:#e8321f;--sky:#6fb7ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -32,7 +32,7 @@ textarea{text-align:left;border-style:solid}
 .o1{width:calc(var(--u)*17);height:calc(var(--u)*17);animation-delay:.05s}.o1 .in{background:radial-gradient(circle at 35% 30%,#ffd400,#ff9a00 45%,#e10600)}
 .o2{width:calc(var(--u)*27);height:calc(var(--u)*27);animation-delay:.3s}.o2 .in{background:radial-gradient(circle,#1d1d1d,#000);font:900 calc(var(--u)*3.4)/1.05 system-ui,sans-serif;color:#ffd400;letter-spacing:.04em}.o2 b{color:#fff}
 .o3{width:calc(var(--u)*15);height:calc(var(--u)*15);animation-delay:.55s}.o3 .in{background:radial-gradient(circle at 40% 30%,#ff3b2f,#e10600 60%,#7a0300);font:800 calc(var(--u)*2)/1 system-ui,sans-serif;color:#ffd400;letter-spacing:.22em;padding-left:.22em}
-.o4{width:calc(var(--u)*24);height:calc(var(--u)*24);animation-delay:.8s}.o4 .in{background:linear-gradient(155deg,#ffd400,#e10600 55%,#0b0b0b);font:italic 800 calc(var(--u)*3.6)/1.05 Georgia,serif;color:#fff;text-shadow:0 calc(var(--u)*.3) 0 #000}
+.o4{width:calc(var(--u)*24);height:calc(var(--u)*24);animation-delay:.8s}.o4 .in{background:linear-gradient(155deg,#ffd400,#e10600 55%,#0b0b0b);font:italic 800 calc(var(--u)*2.3)/1.15 Georgia,serif;color:#fff;text-shadow:0 calc(var(--u)*.3) 0 #000}
 .o1 svg{width:60%}
 @keyframes drop{from{transform:translateY(-110vh) scale(.6);opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -102,7 +102,7 @@ details ul,details p{font-size:.9rem;line-height:1.5}
   <div class="orb o1"><div class="in"><svg viewBox="0 0 120 110"><polygon points="60,6 114,52 98,52 98,104 22,104 22,52 6,52" fill="#0b0b0b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="64" width="26" height="40" fill="#ffd400"/><circle cx="60" cy="38" r="8" fill="#e10600"/></svg></div></div>
   <div class="orb o2"><div class="in"><span>SAM’S</span><b>TECH HOUSE</b></div></div>
   <div class="orb o3"><div class="in">PRÉSENTE</div></div>
-  <div class="orb o4"><div class="in"><span>Échelle</span><span>de Mots</span></div></div>
+  <div class="orb o4"><div class="in"><span>Words ladder</span><span>High Level 2027</span></div></div>
  </div>
  <div id="loading-status">Chargement du dictionnaire…</div>
  <button id="btn-start" onclick="startApp()">▶ JOUER</button></div>
@@ -115,7 +115,7 @@ details ul,details p{font-size:.9rem;line-height:1.5}
 
 <div id="menu-screen" class="screen hidden">
  <div class="top"><b class="gold" id="hello"></b><div class="badge">🪙 <span id="menu-mawaba">0</span></div></div>
- <div class="stair" id="stair"></div><div class="sub">de mots</div>
+ <div class="stair" id="stair"></div><div class="sub">ladder · High Level 2027</div>
  <p class="s">Relie deux mots en changeant une lettre à la fois.</p>
  <button class="pri big" onclick="openDomains()">Grimper ▲<small>16 thèmes · 1000 niveaux chacun</small></button>
  <div class="row"><button onclick="openShop()">🛒 Boutique</button><button onclick="show('help')">❓ Aide et règles</button></div>
@@ -171,7 +171,7 @@ details ul,details p{font-size:.9rem;line-height:1.5}
  <textarea id="bk" rows="4" placeholder="Ton code apparaît ici, ou colle-en un pour restaurer"></textarea>
  <div class="row"><button onclick="bkMake()">Créer mon code</button><button class="alt" onclick="bkRestore()">Restaurer</button></div><p id="bkmsg" class="gold"></p></details>
  <details><summary>Conditions d’utilisation</summary><ul>
- <li>Sam’s Échelle de Mots est un jeu de divertissement édité par Sam’s Tech House. En jouant, tu acceptes ces conditions.</li>
+ <li>Words ladder High Level 2027 est un jeu de divertissement édité par Sam’s Tech House. En jouant, tu acceptes ces conditions.</li>
  <li>Le jeu est fourni « tel quel », sans garantie de fonctionnement continu ni d’absence d’erreurs. Sam’s Tech House n’est pas responsable d’une perte de progression.</li>
  <li>Les Mawaba sont une monnaie virtuelle sans valeur réelle, ni échangeable ni remboursable.</li>
  <li>Le jeu peut contenir de la publicité et proposer des achats intégrés. Les achats éventuels sont définitifs, dans la limite de ce que la loi et la boutique d’applications permettent.</li>
@@ -273,7 +273,7 @@ async function loadList(url,set,clean){try{const r=await fetch(url,{cache:'no-ca
 async function init(){
  MUSIC=LS.get('mot_music',true);SFX=LS.get('mot_sfx',true);EN_ON=LS.get('mot_en',true);refreshSound();
  for(const k in PW){$('c-'+k).textContent=PW[k];$('h-'+k).textContent=PW[k]}
- buildStair($('stair'),'ÉCHELLE');
+ buildStair($('stair'),'WORDS');
  await loadList('mots.txt',DICO,false);
  await Promise.all([loadList('mots_extra.txt',DICO,true),loadList('mots_en.txt',DEN,false)]);
  const secours=DICO.size<1000;
