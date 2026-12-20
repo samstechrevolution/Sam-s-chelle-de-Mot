@@ -1,4 +1,7 @@
-name: Construire l'APK de test (Échelle de Mots)
+name: Construire l'APK de test
+
+# Ce fichier est identique pour tous tes jeux : tu n'as rien à y changer.
+# Le nom et l'identifiant de l'appli viennent de capacitor.config.json ; l'icône vient de icon.png.
 
 on:
   push:
@@ -30,18 +33,34 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # Tout le jeu est copié (index.html, mots.txt, mots_en.txt, mots_extra.txt, niveaux.json, pages légales, icônes web...)
-      - name: Préparer le jeu et les icônes
+      # Tout le contenu du dépôt (sauf les fichiers techniques) est copié dans l'application
+      - name: Préparer le jeu
         run: |
           rm -rf www assets_icones && mkdir www assets_icones
-          rsync -a --exclude='.git' --exclude='.github' --exclude='android' --exclude='node_modules' --exclude='www' --exclude='assets_icones' --exclude='package*.json' --exclude='capacitor.config.json' --exclude='generer.py' --exclude='dico.yml' --exclude='*.md' --exclude='icon-1024.png' --exclude='icon-foreground.png' --exclude='icon-background.png' ./ www/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='android' --exclude='node_modules' --exclude='www' --exclude='assets_icones' --exclude='package*.json' --exclude='capacitor.config.json' --exclude='generer.py' --exclude='dico.yml' --exclude='*.md' ./ www/
           test -f www/index.html || (echo "ERREUR : index.html introuvable à la racine du dépôt" && exit 1)
           echo "Fichiers dans www :" && ls www
-          test -f www/mots_en.txt && echo "mots_en.txt présent" || echo "ATTENTION : mots_en.txt absent (lance d'abord « Générer les mots et les niveaux »)"
-          # icônes pour Android (si elles existent)
-          [ -f icon-1024.png ] && cp icon-1024.png assets_icones/icon-only.png || true
-          [ -f icon-foreground.png ] && cp icon-foreground.png assets_icones/icon-foreground.png || true
-          [ -f icon-background.png ] && cp icon-background.png assets_icones/icon-background.png || true
+
+      # UNE SEULE image d'icône suffit : icon.png (carrée, 1024 x 1024 de préférence)
+      - name: Fabriquer toutes les icônes à partir de icon.png
+        continue-on-error: true
+        run: |
+          if [ ! -f icon.png ]; then echo "Pas de icon.png : icône Android par défaut"; exit 0; fi
+          pip install pillow -q
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('icon.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)
+          im.save('assets_icones/icon-only.png')
+          coins = [im.getpixel(p) for p in ((2, 2), (1021, 2), (2, 1021), (1021, 1021))]
+          fond = tuple(sum(c[i] for c in coins) // 4 for i in range(3)) + (255,)
+          Image.new('RGBA', (1024, 1024), fond).save('assets_icones/icon-background.png')
+          av = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          t = int(1024 * 0.62)
+          petit = im.resize((t, t), Image.LANCZOS)
+          av.paste(petit, ((1024 - t) // 2, (1024 - t) // 2), petit)
+          av.save('assets_icones/icon-foreground.png')
+          im.convert('RGB').resize((512, 512), Image.LANCZOS).save('assets_icones/icone-play-store-512.png')
+          PY
 
       - name: Installer Capacitor
         run: npm install
@@ -87,7 +106,7 @@ jobs:
         if: ${{ inputs.type != 'release' }}
         uses: actions/upload-artifact@v4
         with:
-          name: Echelle-de-Mots-APK-test
+          name: APK-test
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publier dans les Releases
@@ -103,5 +122,13 @@ jobs:
         if: ${{ inputs.type == 'release' }}
         uses: actions/upload-artifact@v4
         with:
-          name: Echelle-de-Mots-Play-Store-AAB
+          name: Fichier-Play-Store-AAB
           path: ${{ steps.signer.outputs.signedReleaseFile }}
+
+      - name: Icône 512 pour la fiche Play Store
+        if: ${{ inputs.type == 'release' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Icone-Play-Store-512
+          path: assets_icones/icone-play-store-512.png
+          if-no-files-found: ignore
